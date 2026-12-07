@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asteroid Ocean Impact Lab</title>
+
+  <!-- Google Fonts: Pixelify Sans for friendly bit-like headings, Inter for readable UI, JetBrains Mono for formulas & telemetry -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind Custom Deep-Space Observatory Pixel Theme -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Pixelify Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            arcade: {
+              bg: '#02040a',
+              panel: '#080c18',
+              inset: '#04060e',
+              border: '#222b4a',
+              cyan: '#38e8d6',
+              amber: '#fbbf24',
+              rose: '#ff6b7a',
+              green: '#4ade80',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Deep-Space Observatory Indie-Game UI Styles (Darker Cosmos + Readable Text) -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #020308;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(99, 102, 241, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 86% 22%, rgba(56, 232, 214, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.09) 0%, transparent 48%),
+        radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 90px 140px, rgba(165, 180, 252, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 170px 70px, rgba(253, 224, 71, 0.35), transparent),
+        radial-gradient(1px 1px at 240px 190px, rgba(255, 255, 255, 0.35), transparent);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 260px 220px, 310px 260px, 370px 290px, 290px 240px;
+      color: #e6eeff;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Friendly semi-pixel display font used ONLY for short titles and badges */
+    .font-pixel {
+      font-family: 'Pixelify Sans', 'Inter', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* Crisp Deep-Space Panel Card */
+    .pixel-panel {
+      background-color: rgba(8, 11, 22, 0.93);
+      border: 2px solid #222b4a;
+      border-radius: 8px;
+      box-shadow: 0 4px 0 #010205, 0 14px 28px -8px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Recessed Obsidian Inset Card */
+    .pixel-inset {
+      background-color: rgba(3, 5, 12, 0.92);
+      border: 1.5px solid #18203a;
+      border-radius: 6px;
+    }
+
+    /* Tactile Indie-Game Button */
+    .pixel-btn {
+      border: 2px solid #263154;
+      background-color: #0d1224;
+      border-radius: 6px;
+      box-shadow: 0 3px 0 #020308;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      background-color: #151d38;
+      border-color: #38e8d6;
+    }
+
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020308;
+    }
+
+    .pixel-btn-active {
+      border-color: #38e8d6 !important;
+      background-color: rgba(56, 232, 214, 0.15) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 0 #041c24 !important;
+    }
+
+    .pixel-btn-launch {
+      border: 2px solid #67f5e6;
+      background: linear-gradient(180deg, #0d9488 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 4px 0 #071936;
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn-launch:hover {
+      filter: brightness(1.1);
+    }
+
+    .pixel-btn-launch:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #071936;
+    }
+
+    .pixel-btn-gold {
+      border: 2px solid #fde047;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #04060e;
+      border-radius: 6px;
+      box-shadow: 0 4px 0 #4a2502;
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn-gold:hover {
+      filter: brightness(1.08);
+    }
+
+    .pixel-btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4a2502;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Clean Blocky-Lite Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #04060e;
+      border: 1.5px solid #222b4a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #38e8d6;
+      border: 2px solid #020308;
+      box-shadow: 0 2px 0 #010205;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #7ef9ec;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #38e8d6;
+      border: 2px solid #020308;
+      box-shadow: 0 2px 0 #010205;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    /* Crisp Pixel-Art Ocean Canvas (Scaled cleanly with sharp pixel edges) */
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Keep viewport crisp without heavy scanline clutter */
+    .crt-scanlines {
+      display: none;
+    }
+
+    /* Clean Rounded-Square (i) Info Button */
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1;
+      color: #38e8d6;
+      background: rgba(56, 232, 214, 0.12);
+      border: 1.5px solid rgba(56, 232, 214, 0.5);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .info-btn:hover,
+    .info-btn:focus-visible {
+      background: #38e8d6;
+      color: #020308;
+      outline: none;
+    }
+
+    /* Crisp Toggle Switch */
+    .pixel-switch-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 6px;
+      background: #04060e;
+      border: 2px solid #263154;
+      position: relative;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .pixel-switch-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: #94a3b8;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+    input:checked + .pixel-switch-track {
+      background: rgba(56, 232, 214, 0.22);
+      border-color: #38e8d6;
+    }
+    input:checked + .pixel-switch-track .pixel-switch-knob {
+      transform: translateX(20px);
+      background: #38e8d6;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden selection:bg-teal-400/30 selection:text-teal-100">
+
+  <!-- ==================== SUBTLE ASTRONOMY OBSERVATORY BACKDROP ==================== -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-40" aria-hidden="true">
+    <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <!-- Faint Celestial Coordinate / Orbital Rings -->
+      <ellipse cx="1220" cy="180" rx="340" ry="110" transform="rotate(-18 1220 180)" stroke="#334155" stroke-width="1" stroke-dasharray="6 8" />
+      <ellipse cx="210" cy="760" rx="420" ry="150" transform="rotate(14 210 760)" stroke="#312e81" stroke-width="1" stroke-dasharray="4 10" />
+      <!-- Subtle Pixel-Style Constellation (Top Left) -->
+      <polyline points="90,140 165,112 230,158 310,132 365,185" stroke="#475569" stroke-width="1" stroke-dasharray="3 4" />
+      <rect x="88" y="138" width="4" height="4" fill="#e2e8f0" />
+      <rect x="163" y="110" width="5" height="5" fill="#fde047" />
+      <rect x="228" y="156" width="4" height="4" fill="#38e8d6" />
+      <rect x="308" y="130" width="4" height="4" fill="#e2e8f0" />
+      <rect x="363" y="183" width="3" height="3" fill="#a5b4fc" />
+      <!-- Subtle Pixel-Style Constellation (Bottom Right) -->
+      <polyline points="1090,710 1165,675 1235,720 1320,680" stroke="#475569" stroke-width="1" stroke-dasharray="3 4" />
+      <rect x="1088" y="708" width="4" height="4" fill="#a5b4fc" />
+      <rect x="1163" y="673" width="5" height="5" fill="#38e8d6" />
+      <rect x="1233" y="718" width="4" height="4" fill="#e2e8f0" />
+      <rect x="1318" y="678" width="4" height="4" fill="#fde047" />
+      <!-- Distant Orbiting Dot -->
+      <circle cx="1010" cy="240" r="3" fill="#38e8d6" opacity="0.6" />
+    </svg>
+  </div>
+
+  <!-- ==================== DEEP-SPACE HEADER ==================== -->
+  <header class="border-b-2 border-[#1b223d] bg-[#020308]/92 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Crisp Pixel-Art Ringed Planet & Meteorite Badge -->
+        <div class="w-10 h-10 rounded-md bg-[#080c1a] border-2 border-[#38e8d6]/60 flex items-center justify-center shadow-[0_3px_0_#010205] shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <!-- Pixel Stars -->
+            <rect x="1" y="2" width="1" height="1" fill="#fde047" />
+            <rect x="13" y="2" width="1" height="1" fill="#e2e8f0" />
+            <rect x="14" y="6" width="1" height="1" fill="#a5b4fc" />
+            <!-- Pixel Fire Trail -->
+            <rect x="2" y="3" width="2" height="2" fill="#fbbf24" />
+            <rect x="4" y="4" width="2" height="2" fill="#fb923c" />
+            <!-- Pixel Meteorite -->
+            <rect x="6" y="5" width="4" height="4" fill="#94a3b8" />
+            <rect x="7" y="5" width="2" height="2" fill="#e2e8f0" />
+            <rect x="8" y="7" width="2" height="2" fill="#475569" />
+            <!-- Pixel Ocean Wave -->
+            <rect x="1" y="12" width="14" height="3" fill="#0369a1" />
+            <rect x="2" y="11" width="4" height="1" fill="#38e8d6" />
+            <rect x="9" y="10" width="4" height="2" fill="#38e8d6" />
+            <rect x="10" y="9" width="2" height="1" fill="#e0f2fe" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-pixel text-lg sm:text-xl text-white leading-tight">
+            Asteroid Ocean Impact Lab
+          </h1>
+          <p class="text-xs text-indigo-200/70">
+            Interactive Planetary Impact &amp; Tsunami Observatory
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls: Mode Switcher (Sandbox / Game / Learn) + SFX Toggle -->
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="modeSandboxBtn" type="button"
+            class="pixel-btn pixel-btn-active px-3.5 py-1.5 text-xs font-semibold">
+            Sandbox
+          </button>
+          <button id="modeGameBtn" type="button"
+            class="pixel-btn px-3.5 py-1.5 text-xs font-semibold text-amber-300">
+            &#9733; Game Mode
+          </button>
+          <button id="modeLearnBtn" type="button"
+            class="pixel-btn px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
+            ? Learn
+          </button>
+        </div>
+        <button id="sfxToggleBtn" type="button"
+          class="pixel-btn px-3 py-1.5 text-xs font-semibold text-emerald-300 flex items-center gap-1.5"
+          title="Toggle synthesized sound effects">
+          <span id="sfxDot" class="inline-block w-2 h-2 rounded-sm bg-emerald-400"></span>
+          <span id="sfxLabel">SFX: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ==================== 3-PANEL SIMULATION DASHBOARD ==================== -->
+    <div id="dashboardGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- =================================================================
+           PANEL 1 (LEFT): SANDBOX CONTROLS OR CAMPAIGN UPGRADE SHOP
+           ================================================================= -->
+      <section class="lg:col-span-3 flex flex-col">
+        <div id="sandboxPanel" class="pixel-panel p-4 sm:p-5 flex flex-col gap-4 h-full">
+
+          <!-- Quick Scenarios / Presets -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="font-pixel text-sm text-[#38e8d6] flex items-center gap-2">
+                <span class="inline-block w-2 h-2 bg-[#38e8d6]"></span>
+                Scenarios
+              </h2>
+              <span class="text-xs text-slate-400 font-medium">4 Presets</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="presetButtons">
+              <button type="button" data-preset="baseline"
+                class="preset-btn pixel-btn pixel-btn-active text-left p-2.5">
+                <div class="text-xs font-bold text-white leading-tight">Baseline</div>
+                <div class="text-[11px] font-mono text-[#38e8d6] mt-0.5">10m · 1 mi</div>
+              </button>
+
+              <button type="button" data-preset="small100kg"
+                class="preset-btn pixel-btn text-left p-2.5">
+                <div class="text-xs font-bold text-white leading-tight">100 kg Rock</div>
+                <div class="text-[11px] font-mono text-amber-300 mt-0.5">0.2m · ATM</div>
+              </button>
+
+              <button type="button" data-preset="iron"
+                class="preset-btn pixel-btn text-left p-2.5">
+                <div class="text-xs font-bold text-white leading-tight">Solid Iron</div>
+                <div class="text-[11px] font-mono text-slate-300 mt-0.5">10m · ATM</div>
+              </button>
+
+              <button type="button" data-preset="mega"
+                class="preset-btn pixel-btn text-left p-2.5">
+                <div class="text-xs font-bold text-white leading-tight">Mega Wave</div>
+                <div class="text-[11px] font-mono text-rose-300 mt-0.5">150m · 25km</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. Material Selector -->
+          <div class="pt-3 border-t border-[#1d2b4a]">
+            <div class="flex items-center gap-2 mb-2">
+              <label class="text-xs font-semibold text-slate-200">
+                1. Material
+              </label>
+              <button type="button" class="info-btn" data-info="material" aria-label="Information about Impactor Material">i</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5" id="materialButtons">
+              <button type="button" data-material="ice" class="mat-btn pixel-btn py-1.5 px-2 text-xs font-medium text-slate-200">
+                Ice (1000)
+              </button>
+              <button type="button" data-material="porous" class="mat-btn pixel-btn py-1.5 px-2 text-xs font-medium text-slate-200">
+                Porous Rock
+              </button>
+              <button type="button" data-material="stony" class="mat-btn pixel-btn pixel-btn-active py-1.5 px-2 text-xs font-medium">
+                Stony Rock
+              </button>
+              <button type="button" data-material="iron" class="mat-btn pixel-btn py-1.5 px-2 text-xs font-medium text-slate-200">
+                Iron (7800)
+              </button>
+            </div>
+          </div>
+
+          <!-- Core Sliders (2 through 7) -->
+          <div class="space-y-3.5 pt-3 border-t border-[#1d2b4a]">
+
+            <!-- 2. Impactor Radius (Logarithmic 0.2m -> 250m) -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="radiusSlider" class="text-xs font-medium text-slate-200">
+                    2. Radius (<span class="font-mono text-[#38e8d6]">Rᵢ</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="radius" aria-label="Information about Impactor Radius">i</button>
+                </div>
+                <span id="radiusVal" class="pixel-inset px-2 py-0.5 font-mono text-xs font-semibold text-[#38e8d6]">10.0 m</span>
+              </div>
+              <input id="radiusSlider" type="range" min="0" max="1000" step="1" value="549" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                <span>0.2 m</span>
+                <span>Log Scale</span>
+                <span>250 m</span>
+              </div>
+            </div>
+
+            <!-- 3. Entry Velocity -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="velocitySlider" class="text-xs font-medium text-slate-200">
+                    3. Speed (<span class="font-mono text-amber-300">v₀</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="velocity" aria-label="Information about Entry Velocity">i</button>
+                </div>
+                <span id="velocityVal" class="pixel-inset px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">17.0 km/s</span>
+              </div>
+              <input id="velocitySlider" type="range" min="11.2" max="72" step="0.2" value="17.0" />
+            </div>
+
+            <!-- 4. Impact Angle -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="angleSlider" class="text-xs font-medium text-slate-200">
+                    4. Angle (<span class="font-mono text-slate-200">θ</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="angle" aria-label="Information about Impact Angle">i</button>
+                </div>
+                <span id="angleVal" class="pixel-inset px-2 py-0.5 font-mono text-xs font-semibold text-white">45°</span>
+              </div>
+              <input id="angleSlider" type="range" min="15" max="90" step="1" value="45" />
+            </div>
+
+            <!-- 5. Impact Distance -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="distanceSlider" class="text-xs font-medium text-slate-200">
+                    5. Distance (<span class="font-mono text-[#38e8d6]">r</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="distance" aria-label="Information about Impact Distance">i</button>
+                </div>
+                <span id="distanceVal" class="pixel-inset px-2 py-0.5 font-mono text-[11px] font-semibold text-[#38e8d6]">1.61km (1.00mi)</span>
+              </div>
+              <input id="distanceSlider" type="range" min="0.5" max="50" step="0.01" value="1.61" />
+            </div>
+
+            <!-- 6. Water Depth -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="depthSlider" class="text-xs font-medium text-slate-200">
+                    6. Depth (<span class="font-mono text-slate-200">H</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="depth" aria-label="Information about Water Depth">i</button>
+                </div>
+                <span id="depthVal" class="pixel-inset px-2 py-0.5 font-mono text-xs font-semibold text-white">500 m</span>
+              </div>
+              <input id="depthSlider" type="range" min="20" max="4000" step="10" value="500" />
+            </div>
+
+            <!-- 7. Cliff Height -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5 gap-1">
+                <div class="flex items-center gap-1.5">
+                  <label for="cliffSlider" class="text-xs font-medium text-slate-200">
+                    7. Cliff (<span class="font-mono text-rose-300">h</span>)
+                  </label>
+                  <button type="button" class="info-btn" data-info="cliff" aria-label="Information about Cliff Height">i</button>
+                </div>
+                <span id="cliffVal" class="pixel-inset px-2 py-0.5 font-mono text-xs font-semibold text-rose-300">10 m</span>
+              </div>
+              <input id="cliffSlider" type="range" min="1" max="100" step="1" value="10" />
+            </div>
+          </div>
+
+          <!-- 8. Atmosphere & Airburst Toggle -->
+          <div class="pt-3 border-t border-[#1d2b4a]">
+            <label for="atmosphereToggle" class="pixel-inset flex items-center justify-between gap-2 p-2.5 cursor-pointer hover:border-[#38e8d6]">
+              <div>
+                <div class="text-xs font-semibold text-white flex items-center gap-1.5">
+                  <span>Atmosphere Mode</span>
+                  <button type="button" class="info-btn" data-info="atmosphere" aria-label="Information about Atmosphere and Airburst Mode">i</button>
+                </div>
+                <div id="atmModeHint" class="text-[11px] text-slate-400 mt-0.5 leading-tight">
+                  OFF: Direct ocean hit
+                </div>
+              </div>
+              <div class="shrink-0">
+                <input type="checkbox" id="atmosphereToggle" class="sr-only" />
+                <div class="pixel-switch-track">
+                  <div class="pixel-switch-knob"></div>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Auto-Calculated Impactor Summary -->
+          <div class="mt-auto pixel-inset p-3 space-y-1.5 text-xs">
+            <div class="font-pixel text-xs text-slate-400 mb-1">Auto-Locked Stats</div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 inline-flex items-center gap-1.5">
+                <span>Mass (<span class="font-mono">m</span>)</span>
+                <button type="button" class="info-btn" data-info="mass" aria-label="Information about Auto-Calculated Mass">i</button>
+              </span>
+              <span id="calcMassReadout" class="font-mono font-bold text-[#38e8d6]">12,566 t</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Density</span>
+              <span id="calcDensityReadout" class="font-mono text-slate-200">3,000 kg/m³</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Strength</span>
+              <span id="calcStrengthReadout" class="font-mono text-slate-200">5.0 MPa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAMPAIGN / LEARN-TO-FLY UPGRADE SHOP PANEL (Shown in Game Mode) -->
+        <div id="campaignPanel" class="pixel-panel p-4 sm:p-5 hidden flex-col gap-4 h-full">
+          <!-- Campaign Header: Stage & Day/Credits -->
+          <div class="border-b border-[#1d2b4a] pb-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="campStageBadge" class="font-pixel text-xs px-2.5 py-0.5 rounded bg-amber-400 text-[#061322]">
+                STAGE 1 / 5
+              </span>
+              <span id="campDayVal" class="font-pixel text-xs text-[#38e8d6]">
+                DAY 1
+              </span>
+            </div>
+            <h2 id="campStageTitle" class="font-pixel text-base text-white leading-snug">
+              COASTAL PIER
+            </h2>
+            <p id="campGoalText" class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Overtop the 3m cliff from 0.80 km away.
+            </p>
+            <div class="mt-2.5 flex items-center justify-between text-[11px]">
+              <span id="campAtmTag" class="px-2 py-0.5 rounded bg-[#071525] border border-[#244d73] text-[#38e8d6] font-medium">
+                ATMOSPHERE: OFF
+              </span>
+              <span id="campBestText" class="font-mono text-slate-200 font-semibold">BEST: 0.0 / 3m</span>
+            </div>
+            <!-- Stage Target Progress Bar -->
+            <div class="w-full h-3 rounded bg-[#04060e] border border-[#1d2b4a] mt-2 overflow-hidden">
+              <div id="campBestBar" class="h-full bg-emerald-400 transition-all duration-200" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Credits Bank -->
+          <div class="pixel-inset p-3 flex items-center justify-between">
+            <div>
+              <div class="font-pixel text-xs text-slate-300">Research Credits</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Launch to earn more $</div>
+            </div>
+            <div id="campCashVal" class="font-pixel text-xl text-amber-300">
+              $0
+            </div>
+          </div>
+
+          <!-- Upgrade Shop List -->
+          <div class="flex-1 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-pixel text-sm text-[#38e8d6]">Upgrade Shop</span>
+              <span class="text-[11px] text-slate-400">Tap to buy</span>
+            </div>
+            <div id="upgradeShopList" class="space-y-2.5">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Next Stage Button (Appears when stage is cleared) -->
+          <button id="campNextStageBtn" type="button"
+            class="hidden pixel-btn-gold w-full py-2.5 px-3 font-pixel text-sm">
+            NEXT STAGE &gt;&gt;
+          </button>
+
+          <!-- Footer: Campaign Reset -->
+          <div class="pt-2 border-t border-[#1d2b4a] flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Progress auto-saved</span>
+            <button id="campResetBtn" type="button"
+              class="pixel-btn px-2.5 py-1 text-[11px] font-semibold text-rose-300">
+              Reset Save
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PANEL 2 (CENTER): VERDICT BANNER, TELEMETRY & WAVE DECAY GRAPH
+           ================================================================= -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- Launch Payout Card (Visible in Game Mode after a launch) -->
+        <div id="payoutCard" class="hidden pixel-panel border-amber-400/70 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-[#1d2b4a] pb-2">
+            <span id="payoutDayLabel" class="font-pixel text-sm text-amber-300">DAY 1 REPORT</span>
+            <span id="payoutTotalVal" class="font-mono text-sm font-bold text-emerald-400">+$0</span>
+          </div>
+          <div id="payoutLines" class="text-xs text-slate-200 space-y-1.5">
+            <!-- Populated dynamically -->
+          </div>
+          <button id="payoutNextBtn" type="button"
+            class="hidden pixel-btn-gold w-full py-2 font-pixel text-xs mt-1">
+            ADVANCE TO NEXT STAGE &gt;&gt;
+          </button>
+        </div>
+
+        <!-- Top Card: Verdict Banner + 6 Telemetry Readouts -->
+        <div class="pixel-panel p-4 sm:p-5 space-y-4">
+          <!-- Verdict Banner -->
+          <div id="verdictBanner" class="p-4 rounded-lg border bg-rose-500/10 border-rose-400/50">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="verdictBadge" class="font-pixel text-xs px-2.5 py-0.5 rounded bg-rose-500 text-white">
+                CLIFF OVERTOPPED
+              </span>
+              <span id="verdictRatio" class="font-mono text-xs text-rose-300 font-semibold">
+                Run-up: 24.0 m vs 10 m cliff
+              </span>
+            </div>
+            <p id="verdictDesc" class="text-sm text-slate-100 mt-2 leading-relaxed">
+              The reflected wave surges well above the cliff top, sweeping the observer off the ledge.
+            </p>
+          </div>
+
+          <!-- 6 Telemetry Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Impact Energy</div>
+              <div id="energyReadout" class="font-mono text-base sm:text-lg font-bold text-amber-300 mt-0.5">434 kt</div>
+              <div id="energySub" class="text-[10px] font-mono text-slate-400">TNT EQUIV</div>
+            </div>
+
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Splash Speed</div>
+              <div id="splashSpeedReadout" class="font-mono text-base sm:text-lg font-bold text-[#38e8d6] mt-0.5">17.0 km/s</div>
+              <div id="splashSpeedSub" class="text-[10px] font-mono text-slate-400">NO AIR DRAG</div>
+            </div>
+
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Cavity (R_c)</div>
+              <div id="cavityReadout" class="font-mono text-base sm:text-lg font-bold text-white mt-0.5">340 m</div>
+              <div id="rimWaveSub" class="text-[10px] font-mono text-slate-400">RIM: 47.6 m</div>
+            </div>
+
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Open Wave</div>
+              <div id="openWaveReadout" class="font-mono text-base sm:text-lg font-bold text-sky-300 mt-0.5">12.0 m</div>
+              <div id="openWaveSub" class="text-[10px] font-mono text-slate-400">AT CLIFF BASE</div>
+            </div>
+
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Cliff Run-Up</div>
+              <div id="runupReadout" class="font-mono text-base sm:text-lg font-bold text-rose-400 mt-0.5">24.0 m</div>
+              <div id="cliffCompareSub" class="text-[10px] font-mono text-slate-400">CLIFF: 10 m</div>
+            </div>
+
+            <div class="pixel-inset p-3">
+              <div class="text-[11px] font-medium text-slate-400">Arrival Time</div>
+              <div id="waveTimeReadout" class="font-mono text-base sm:text-lg font-bold text-emerald-400 mt-0.5">23 s</div>
+              <div id="shockTimeSub" class="text-[10px] font-mono text-slate-400">BLAST: 4.7 s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Card: Wave Run-up vs. Distance Graph -->
+        <div class="pixel-panel p-4 sm:p-5 flex-1 flex flex-col min-h-[290px]">
+          <div class="mb-3">
+            <h2 class="font-pixel text-sm text-[#38e8d6] flex items-center gap-2">
+              <span class="inline-block w-2 h-2 bg-[#38e8d6]"></span>
+              Wave Decay Radar
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Run-up height vs. distance compared against your <span class="text-rose-300 font-semibold">cliff threshold</span>.
+            </p>
+          </div>
+
+          <div class="relative flex-1 w-full min-h-[210px] pixel-inset p-2">
+            <canvas id="waveChart"></canvas>
+            <div id="chartFallback" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400 text-center p-4">
+              Chart.js offline — live calculations and pixel simulation still active!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PANEL 3 (RIGHT): DEEP-SPACE PIXEL-ART 2D OCEAN VIEWPORT
+           ================================================================= -->
+      <section class="lg:col-span-4 flex flex-col">
+        <div class="pixel-panel p-4 sm:p-5 flex flex-col h-full min-h-[530px] lg:min-h-0">
+          <!-- Sim Header -->
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <h2 class="font-pixel text-sm text-amber-300 flex items-center gap-2">
+              <span class="inline-block w-2 h-2 bg-rose-400"></span>
+              Observatory Viewport
+            </h2>
+            <span id="simPhaseBadge" class="pixel-inset font-pixel text-xs px-2.5 py-0.5 text-[#38e8d6]">
+              READY
+            </span>
+          </div>
+
+          <!-- Pixel Viewport Wrapper -->
+          <div id="simContainer" class="relative flex-1 w-full rounded-md border-2 border-[#222b4a] bg-[#010206] overflow-hidden min-h-[380px]">
+            <canvas id="simCanvas"></canvas>
+
+            <!-- Subtle CRT Scanline Layer (hidden) -->
+            <div class="crt-scanlines absolute inset-0 pointer-events-none"></div>
+
+            <!-- Top-Left Crisp HTML Telemetry HUD (Super readable over pixel art!) -->
+            <div class="absolute top-3 left-3 bg-[#03050c]/88 backdrop-blur-sm border border-[#263154] rounded-md px-3 py-2 font-mono text-xs space-y-1 pointer-events-none">
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">DIST</span>
+                <span id="hudDist" class="text-white font-semibold">1.61 km</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">CLIFF</span>
+                <span id="hudCliff" class="text-rose-300 font-semibold">10 m</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">RUN-UP</span>
+                <span id="hudRunup" class="text-[#38e8d6] font-semibold">24.0 m</span>
+              </div>
+            </div>
+
+            <!-- Bottom Crisp HTML Status Banner -->
+            <div class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-md bg-[#03050c]/92 backdrop-blur-md border border-[#263154] text-center pointer-events-none">
+              <div id="simBannerTitle" class="font-pixel text-xs uppercase tracking-wider text-[#38e8d6]">
+                READY FOR IMPACT
+              </div>
+              <div id="simBannerSub" class="text-xs text-slate-200 mt-0.5">
+                Press Launch Impact to animate the splashdown!
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons (Outside Canvas) -->
+          <div class="grid grid-cols-3 gap-2.5 mt-4">
+            <button id="launchBtn" type="button"
+              class="col-span-2 pixel-btn-launch py-3 px-4 font-pixel text-sm flex items-center justify-center gap-2">
+              <span>&#9654;</span>
+              <span>LAUNCH IMPACT</span>
+            </button>
+            <button id="resetBtn" type="button"
+              class="col-span-1 pixel-btn py-3 px-3 text-sm font-semibold text-slate-100">
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== INFORMATIONAL SCIENCE CODEX (? LEARN) ==================== -->
+    <section id="learnSection" class="hidden space-y-5 max-w-[1360px] mx-auto">
+
+      <!-- Codex Intro Banner -->
+      <div class="pixel-panel border-[#38e8d6]/50 p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-block rounded font-pixel text-xs uppercase tracking-wider px-2.5 py-0.5 bg-[#38e8d6]/15 text-[#38e8d6] border border-[#38e8d6]/40">
+            Science Field Guide
+          </div>
+          <h2 class="font-pixel text-2xl sm:text-3xl text-white tracking-tight">
+            How Asteroid Ocean Impacts &amp; Tsunamis Work
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Every time you drag a slider or launch an asteroid, this simulator runs real planetary-defense physics
+            (based on the <span class="text-amber-300 font-medium">Earth Impact Effects Program</span> and Ward &amp; Asphaug's tsunami scaling).
+            Explore the 4-step chain reaction below—then test each concept live in the Sandbox.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button id="learnBackSandboxBtn" type="button"
+            class="pixel-btn-launch px-4 py-2.5 text-xs font-bold">
+            &larr; Back to Sim
+          </button>
+          <button id="learnPlayGameBtn" type="button"
+            class="pixel-btn-gold px-4 py-2.5 text-xs font-bold">
+            &#9733; Play Campaign
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Step Chain Reaction Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Step 1 -->
+        <article class="pixel-panel p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full text-xs font-bold px-2.5 py-0.5 bg-sky-500/20 text-sky-300 border border-sky-400/40">Step 1</span>
+            <span class="text-xs font-mono text-slate-400">Mass &amp; Energy</span>
+          </div>
+          <h3 class="text-base font-bold text-white">Measuring the Asteroid's Punch</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Your asteroid's <span class="text-white font-medium">mass</span> is locked to its <span class="text-sky-300 font-medium">radius</span> and
+            <span class="text-sky-300 font-medium">material density</span> (from light comet ice to heavy solid iron). Because volume grows with
+            the <span class="text-amber-300 font-medium">cube</span> of radius (<span class="font-mono">Rᵢ³</span>), doubling an asteroid's width makes it <span class="text-amber-300 font-medium">8× heavier</span>.
+            Speed is <span class="text-amber-300 font-medium">squared</span> (<span class="font-mono">v₀²</span>), so doubling speed multiplies impact energy by <span class="text-amber-300 font-medium">4×</span>.
+          </p>
+          <div class="mt-auto pixel-inset p-3.5 font-mono text-sm text-emerald-300 font-semibold space-y-1.5 overflow-x-auto">
+            <div>m = (4/3) · π · Rᵢ³ · ρᵢ</div>
+            <div>E = ½ · m · v₀²</div>
+          </div>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="pixel-panel p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full text-xs font-bold px-2.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-400/40">Step 2</span>
+            <span class="text-xs font-mono text-slate-400">Atmospheric Entry</span>
+          </div>
+          <h3 class="text-base font-bold text-white">Surviving Earth's Sky</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Earth's entire atmosphere weighs as much per square meter as a <span class="text-sky-300 font-medium">10-meter-deep column of water</span>.
+            Hitting air at 17 km/s is like belly-flopping into concrete: tiny meteorites brake down to slow
+            <span class="text-white font-medium">terminal velocity</span>, while fragile stony or icy bodies shatter in a
+            <span class="text-amber-300 font-medium">mid-air airburst</span> (loud shockwave, zero tsunami). Dense <span class="text-white font-medium">Solid Iron</span> punches right through.
+          </p>
+          <div class="mt-auto pixel-inset p-3.5 font-mono text-xs sm:text-sm text-emerald-300 font-semibold space-y-1.5 overflow-x-auto">
+            <div>P_ram = ρ₀ · v₀² &nbsp;(Airburst if P_ram &gt; Strength Y)</div>
+            <div>v_impact = max(v_term, v₀ · exp(−3 C_D ρ₀ H_atm / 8 ρᵢ Rᵢ sin θ))</div>
+          </div>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="pixel-panel p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full text-xs font-bold px-2.5 py-0.5 bg-sky-500/20 text-sky-300 border border-sky-400/40">Step 3</span>
+            <span class="text-xs font-mono text-slate-400">Ocean Crater</span>
+          </div>
+          <h3 class="text-base font-bold text-white">Blasting the Water Cavity</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            If the asteroid reaches the ocean, it blasts out a giant bowl-shaped hole called a <span class="text-white font-medium">transient cavity</span>
+            (radius <span class="font-mono">R_c</span>)—like a cosmic cannonball splash. The displaced water piles up around the rim to form the starting wave (<span class="font-mono">A₀</span>),
+            capped at <span class="text-sky-300 font-medium">78% of the water depth (H)</span> because a wave trough cannot dig below the seafloor.
+          </p>
+          <div class="mt-auto pixel-inset p-3.5 font-mono text-xs sm:text-sm text-emerald-300 font-semibold space-y-1.5 overflow-x-auto">
+            <div>R_c = 0.5805 · (ρᵢ / ρ_w)^(1/3) · (2Rᵢ)^0.78 · v^0.44 · g^(−0.22) · (sin θ)^(1/3)</div>
+            <div>A₀ = min(0.14 · R_c, 0.78 · H)</div>
+          </div>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="pixel-panel p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full text-xs font-bold px-2.5 py-0.5 bg-rose-500/20 text-rose-300 border border-rose-400/40">Step 4</span>
+            <span class="text-xs font-mono text-slate-400">Wave &amp; Cliff Wall</span>
+          </div>
+          <h3 class="text-base font-bold text-white">Traveling &amp; Hitting the Cliff</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Like ripples across a pond, the circular wave shrinks as it spreads across distance <span class="font-mono text-white">r</span>
+            (shrinking faster in deep water, slower in shallow water). It travels at <span class="font-mono text-sky-300">c_w = √(gH)</span>.
+            When it slams into a vertical cliff wall, the water shoots <span class="text-rose-300 font-medium">straight up (~2× height)</span>—overtopping
+            the cliff if <span class="font-mono text-white">h_runup &ge; h_cliff</span>.
+          </p>
+          <div class="mt-auto pixel-inset p-3.5 font-mono text-xs sm:text-sm text-emerald-300 font-semibold space-y-1.5 overflow-x-auto">
+            <div>A(r) = A₀ · (R_c / max(R_c, r))^p &nbsp;|&nbsp; p = 1 − 0.5 · min(1, R_c / 0.8H)</div>
+            <div>h_runup = 2.0 · A(r) &nbsp;|&nbsp; t_wave = r / √(g · H)</div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Master Formula + Live Current State Plug-In -->
+      <div class="pixel-panel p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            The Master Equation (Deep-Water Form)
+          </h3>
+          <span class="text-xs text-slate-400">Ties all sliders into one formula</span>
+        </div>
+
+        <div class="pixel-inset p-4 sm:p-5 text-center space-y-2.5 overflow-x-auto">
+          <div class="font-mono text-sm sm:text-base md:text-lg font-semibold text-sky-300">
+            h_runup &approx; (0.28 / r) · (ρᵢ / ρ_w)^(2/3) · Rᵢ^(1.56) · v_impact^(0.88) · g^(−0.44) · (sin θ)^(2/3)
+          </div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 pt-1">
+            Live Trace of Your Current Simulation Settings
+          </div>
+          <div id="learnLiveTrace" class="font-mono text-xs sm:text-sm text-amber-300 font-semibold">
+            <!-- Populated dynamically from current state -->
+          </div>
+        </div>
+
+        <!-- Power Ranking: Effect of Doubling Each Variable -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-300">Power Ranking: What If You Double It?</h4>
+            <div class="space-y-3 text-sm">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-white font-semibold">1. Radius (<span class="font-mono">Rᵢ &times; 2</span>)</span>
+                  <span class="font-mono text-emerald-300 font-semibold">Wave &times; 2.95 (+195%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-400" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-white font-semibold">2. Speed (<span class="font-mono">v₀ &times; 2</span>)</span>
+                  <span class="font-mono text-sky-300 font-semibold">Wave &times; 1.84 (+84%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-sky-400" style="width: 62%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-white font-semibold">3. Density (<span class="font-mono">ρᵢ &times; 2</span>)</span>
+                  <span class="font-mono text-amber-300 font-semibold">Wave &times; 1.59 (+59%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-amber-400" style="width: 54%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-white font-semibold">4. Angle (<span class="font-mono">30° &rarr; 90°</span>)</span>
+                  <span class="font-mono text-indigo-300 font-semibold">Wave &times; 1.59 (+59%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-indigo-400" style="width: 54%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-white font-semibold">5. Distance (<span class="font-mono">r &times; 2</span>)</span>
+                  <span class="font-mono text-rose-300 font-semibold">Wave shrinks 29%–50%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-rose-400" style="width: 45%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-World Space Physics Facts -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">Real-World Space Physics Facts</h4>
+            <div class="space-y-2.5 text-sm text-slate-300">
+              <div class="pixel-inset p-3.5">
+                <div class="text-sky-300 font-semibold mb-1">Why is 11.2 km/s the minimum speed?</div>
+                <p class="text-xs sm:text-sm leading-relaxed">
+                  11.2 km/s is Earth's <span class="text-white font-medium">escape velocity</span>. Even an asteroid starting motionless in deep space
+                  gets accelerated by Earth's gravity to at least 11.2 km/s before touching the atmosphere.
+                </p>
+              </div>
+              <div class="pixel-inset p-3.5">
+                <div class="text-amber-300 font-semibold mb-1">Why is 72 km/s the maximum speed?</div>
+                <p class="text-xs sm:text-sm leading-relaxed">
+                  Earth orbits the Sun at ~30 km/s, and the fastest solar-system comets move at ~42 km/s at Earth's orbit.
+                  A head-on collision adds those speeds together: <span class="font-mono text-white">30 + 42 = 72 km/s</span>.
+                </p>
+              </div>
+              <div class="pixel-inset p-3.5">
+                <div class="text-rose-300 font-semibold mb-1">The 2013 Chelyabinsk Airburst</div>
+                <p class="text-xs sm:text-sm leading-relaxed">
+                  A real ~10 m-radius stony asteroid entered Earth's atmosphere over Russia at 19 km/s—and exploded
+                  ~30 km up in the sky instead of hitting the ground intact, just like Atmosphere Mode shows.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guided Interactive Experiments ("Try It in Sandbox!") -->
+      <div class="pixel-panel p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            Guided Science Experiments
+          </h3>
+          <span class="text-xs text-slate-400">Click to load &amp; animate in Sandbox</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="pixel-inset p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Exp 1: The Airburst Shield</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                See how Earth's atmosphere protects us! A 10 m stony asteroid at 1 mile would easily overtop a 10 m cliff in a vacuum—but with air ON, it shatters mid-sky.
+              </p>
+            </div>
+            <button type="button" data-experiment="airburstTest"
+              class="learn-exp-btn pixel-btn w-full py-2.5 text-xs font-bold text-amber-300">
+              Test Experiment &rarr;
+            </button>
+          </div>
+
+          <div class="pixel-inset p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Exp 2: Why Iron Is Deadlier</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Keep the exact same 10 m radius and turn Atmosphere ON, but switch the material to Solid Iron. Watch it punch straight through the sky and flood the cliff.
+              </p>
+            </div>
+            <button type="button" data-experiment="ironTest"
+              class="learn-exp-btn pixel-btn w-full py-2.5 text-xs font-bold text-sky-300">
+              Test Experiment &rarr;
+            </button>
+          </div>
+
+          <div class="pixel-inset p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Exp 3: The 100 kg Meteorite</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                A real 100 kg stony meteorite is only 0.2 m in radius. Watch air resistance brake it down to terminal velocity so it barely makes a ripple at the cliff.
+              </p>
+            </div>
+            <button type="button" data-experiment="smallTest"
+              class="learn-exp-btn pixel-btn w-full py-2.5 text-xs font-bold text-emerald-300">
+              Test Experiment &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Symbol & Constants Cheat Sheet -->
+      <div class="pixel-panel p-5 sm:p-6 space-y-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2 border-b border-slate-800 pb-3">
+          <span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
+          Symbol &amp; Constants Cheat Sheet
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-amber-300 text-xs uppercase tracking-wider">
+                <th class="py-2.5 pr-4">Symbol</th>
+                <th class="py-2.5 pr-4">Meaning</th>
+                <th class="py-2.5">Range / Value in Sim</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-200">
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">Rᵢ</td>
+                <td class="py-2.5 pr-4">Impactor radius (half its width)</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">0.2 m – 250 m</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">ρᵢ , Y</td>
+                <td class="py-2.5 pr-4">Material density &amp; structural strength</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">1,000 kg/m³ (Ice) to 7,800 kg/m³ (Iron)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">v₀ , v_impact</td>
+                <td class="py-2.5 pr-4">Atmospheric entry speed / splashdown speed</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">11.2 – 72.0 km/s</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">θ</td>
+                <td class="py-2.5 pr-4">Impact angle above ocean horizon</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">15° (grazing) – 90° (vertical)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">r , H</td>
+                <td class="py-2.5 pr-4">Impact distance from cliff / ocean depth</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">r: 0.5–50 km &nbsp;|&nbsp; H: 20–4,000 m</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">R_c , A₀</td>
+                <td class="py-2.5 pr-4">Transient ocean cavity radius / rim wave height</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">Calculated live in meters</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-mono font-semibold text-sky-300">g , ρ_w , ρ₀</td>
+                <td class="py-2.5 pr-4">Earth gravity, seawater density, sea-level air density</td>
+                <td class="py-2.5 font-mono text-xs text-slate-300">9.81 m/s² &nbsp;|&nbsp; 1,025 kg/m³ &nbsp;|&nbsp; 1.225 kg/m³</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== CLEAN VARIABLE INFORMATION MODAL ==================== -->
+  <div id="varInfoModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="varInfoTitle">
+    <div id="varInfoCard"
+      class="relative w-full max-w-lg pixel-panel border-sky-500/40 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-950/70">
+        <div class="flex flex-col gap-1.5">
+          <h3 id="varInfoTitle" class="text-base font-bold text-white">Variable Name</h3>
+          <span id="varInfoSymbol" class="inline-block self-start px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 font-mono text-xs font-semibold text-amber-300">
+            Symbol
+          </span>
+        </div>
+        <button id="varInfoCloseBtn" type="button" aria-label="Close variable information"
+          class="pixel-btn w-8 h-8 flex items-center justify-center text-sm font-bold text-slate-300 hover:text-white shrink-0">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 text-sm leading-relaxed">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">
+            What It Means
+          </div>
+          <p id="varInfoMeaning" class="text-slate-200"></p>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
+            How It Affects the System
+          </div>
+          <p id="varInfoEffect" class="text-slate-300"></p>
+        </div>
+
+        <div class="pixel-inset p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Key Scaling / Formula
+          </div>
+          <div id="varInfoFormula" class="font-mono text-xs sm:text-sm text-emerald-300 font-semibold break-words"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT PHYSICS, 8-BIT SFX & PIXEL RENDERER ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. PHYSICAL CONSTANTS, MATERIALS, PRESETS & VARIABLE INFO
+     * =========================================================================
+     */
+    const G = 9.81;             // Earth surface gravity (m/s^2)
+    const RHO_W = 1025;         // Seawater density (kg/m^3)
+    const RHO_AIR0 = 1.225;     // Sea-level air density (kg/m^3)
+    const H_ATM = 8000;         // Atmospheric scale height (m)
+    const C_SOUND = 343;        // Speed of sound in air (m/s)
+    const C_DRAG = 1.0;         // Effective hypersonic drag factor
+    const RUNUP_FACTOR = 2.0;   // Vertical cliff reflection / shoaling multiplier
+    const JOULES_PER_KT = 4.184e12;
+
+    const MATERIALS = {
+      ice:    { name: 'Ice / Comet', rho: 1000, Y: 5e5,   color: '#7ce8ff', hi: '#e0fbff', lo: '#0ea5c6' },
+      porous: { name: 'Porous Rock', rho: 1800, Y: 1e6,   color: '#b4a594', hi: '#dfd3c3', lo: '#6e6256' },
+      stony:  { name: 'Stony Rock',  rho: 3000, Y: 5e6,   color: '#8f847c', hi: '#c2b9b0', lo: '#4e4640' },
+      iron:   { name: 'Solid Iron',  rho: 7800, Y: 3.5e8, color: '#94a3b8', hi: '#e2e8f0', lo: '#475569' }
+    };
+
+    const PRESETS = {
+      baseline:   { material: 'stony', radius: 10,  velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500,  cliff: 10, atmosphere: false },
+      small100kg: { material: 'stony', radius: 0.2, velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500,  cliff: 10, atmosphere: true  },
+      iron:       { material: 'iron',  radius: 10,  velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500,  cliff: 10, atmosphere: true  },
+      mega:       { material: 'stony', radius: 150, velocity: 20.0, angle: 45, distanceKm: 25.0, depth: 2000, cliff: 30, atmosphere: true  }
+    };
+
+    const EXPERIMENTS = {
+      airburstTest: { material: 'stony', radius: 10,  velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500, cliff: 10, atmosphere: true },
+      ironTest:     { material: 'iron',  radius: 10,  velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500, cliff: 10, atmosphere: true },
+      smallTest:    { material: 'stony', radius: 0.2, velocity: 17.0, angle: 45, distanceKm: 1.61, depth: 500, cliff: 10, atmosphere: true }
+    };
+
+    const VARIABLE_INFO = {
+      material: {
+        title: 'Impactor Material',
+        symbol: 'ρᵢ (kg/m³) & Y (Pa)',
+        meaning: 'Defines what the meteorite is made of—ranging from fragile, low-density comet ice to porous rubble piles, common stony asteroids, and dense solid iron-nickel cores. Picking a material locks in both its bulk density (ρᵢ) and its structural yield strength (Y).',
+        effect: 'Higher density increases total mass and kinetic energy for the same size, blasting a wider water cavity. Higher yield strength helps the asteroid resist crushing aerodynamic ram pressure when Atmosphere Mode is ON—solid iron punches through intact to hit the ocean, while ice or small stony rocks shatter into mid-air airbursts.',
+        formula: 'm = (4/3)πRᵢ³ρᵢ  |  D_tc ∝ (ρᵢ / ρ_w)^(1/3)'
+      },
+      radius: {
+        title: 'Impactor Radius',
+        symbol: 'Rᵢ (m)',
+        meaning: 'The radius of the spherical meteorite from its center to its surface (diameter is 2Rᵢ). The slider uses a logarithmic scale so you can smoothly test everything from a 0.2 m boulder (~100 kg) up to a 250 m city-killer asteroid.',
+        effect: 'Radius is the single most powerful driver in the simulation because volume—and therefore mass and kinetic energy—scales with the cube of radius (Rᵢ³). Doubling the radius multiplies mass and energy by 8×, dramatically enlarging the transient water cavity and wave height, while also making it much harder for the atmosphere to slow or shatter the object.',
+        formula: 'm ∝ Rᵢ³  |  E ∝ Rᵢ³  |  D_tc ∝ (2Rᵢ)^0.78'
+      },
+      velocity: {
+        title: 'Entry / Impact Velocity',
+        symbol: 'v₀ (km/s)',
+        meaning: 'The speed of the meteorite relative to Earth when it hits the top of the atmosphere. It cannot be slower than Earth’s escape velocity (11.2 km/s), averages ~17 km/s for rocky asteroids, and peaks near 72 km/s for head-on long-period comets.',
+        effect: 'Kinetic energy scales with velocity squared (v²), so doubling the speed quadruples the impact energy and enlarges the water cavity. However, when Atmosphere Mode is ON, higher speeds also spike front-end ram pressure (ρ₀v₀²), making fragile rocky or icy impactors much more likely to explode in a mid-air airburst.',
+        formula: 'E = ½ m v²  |  P_ram = ρ₀ v₀²  |  D_tc ∝ v^0.44'
+      },
+      angle: {
+        title: 'Impact Angle',
+        symbol: 'θ (degrees)',
+        meaning: 'The trajectory angle measured upward from the horizontal ocean surface. 90° is a straight vertical plunge, 45° is the statistical average for real impacts, and 15° is a shallow, grazing entry.',
+        effect: 'Steeper angles transfer more vertical momentum into the ocean, creating a slightly larger transient cavity. When Atmosphere Mode is ON, shallow angles force the meteorite to travel through a much longer slant path of dense air, increasing drag deceleration and the chance of an airburst.',
+        formula: 'D_tc ∝ (sin θ)^(1/3)  |  Path Length ∝ 1 / sin θ'
+      },
+      distance: {
+        title: 'Impact Distance',
+        symbol: 'r (km / miles)',
+        meaning: 'The horizontal distance from the ocean splashdown point to the base of the coastal cliff (default 1.61 km = 1.00 mile).',
+        effect: 'As the circular wave expands outward from the cavity, its energy spreads over a wider perimeter and its height decays with distance (faster in deep water, slower in shallow water). Greater distance also delays both the acoustic shockwave (343 m/s) and the slower ocean wave arrival time.',
+        formula: 'A_deep(r) = A₀(R_c / r)  |  A_shallow(r) = A₀√(R_c / r)'
+      },
+      depth: {
+        title: 'Water Depth',
+        symbol: 'H (m)',
+        meaning: 'The vertical depth of the ocean between the surface and the seafloor along the wave’s path (from 20 m coastal shelves to 4,000 m abyssal plains).',
+        effect: 'Water depth controls three things: (1) it caps the maximum initial rim wave height (A₀ ≤ 0.78H) since a wave trough cannot dig below the seafloor, (2) it sets the wave travel speed (c_w ≈ √(gH)), so deeper water delivers waves faster, and (3) it blends wave decay between shallow-water and deep-water dispersion.',
+        formula: 'A₀ = min(0.14 R_c, 0.78 H)  |  c_w = √(g H)'
+      },
+      cliff: {
+        title: 'Cliff Height',
+        symbol: 'h_cliff (m)',
+        meaning: 'The elevation of the coastal cliff top above sea level where the observer is standing (default 10 m).',
+        effect: 'Acts as the safety threshold for the entire simulation. The incoming open-water wave is amplified by ~2× as it reflects and shoals against the vertical cliff face. If run-up ≥ h_cliff, the cliff is overtopped; if run-up ≥ 75% of h_cliff, a heavy spray warning is triggered.',
+        formula: 'h_runup = 2.0 × A(r)  |  Hit if h_runup ≥ h_cliff'
+      },
+      atmosphere: {
+        title: 'Atmosphere & Airburst Mode',
+        symbol: 'ON / OFF Toggle',
+        meaning: 'Switches between an idealized vacuum-like direct ocean impact (OFF) and realistic Earth atmospheric entry with aerodynamic drag and structural breakup (ON).',
+        effect: 'When ON, small meteorites (like the 100 kg rock) are braked down to terminal velocity (~100–300 m/s), shrinking their splash to harmless ripples. Medium rocky or icy bodies (< 45 m) shatter when air ram pressure exceeds their yield strength, triggering a mid-air airburst that produces a loud shockwave but no tsunami.',
+        formula: 'v_impact = max(v_term, v₀·exp(−3C_Dρ₀H_atm / 8ρᵢRᵢ sin θ))'
+      },
+      mass: {
+        title: 'Auto-Calculated Mass',
+        symbol: 'm (kg / metric tons)',
+        meaning: 'The total mass of the meteorite, automatically locked to your chosen Impactor Radius and Material Density assuming a solid sphere. Locking mass prevents physically impossible objects (such as a 10 m rock weighing only 100 kg).',
+        effect: 'Mass scales directly with kinetic energy (E = ½mv²) and determines the meteorite’s momentum against Earth’s atmosphere. Heavier impactors plow through the air column with minimal braking and excavate vastly larger ocean cavities.',
+        formula: 'm = (4/3) π Rᵢ³ ρᵢ'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 1B. RETRO 8-BIT WEB AUDIO SYNTHESIZER (NO EXTERNAL FILES)
+     * =========================================================================
+     */
+    const retroAudio = {
+      enabled: true,
+      ctx: null,
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+      playClick() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.04);
+          gain.gain.setValueAtTime(0.04, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } catch (e) {}
+      },
+      playEntryWhistle() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(720, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.75);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.78);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.8);
+        } catch (e) {}
+      },
+      playNoiseBurst(duration, cutoffFreq, volume) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let hold = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            if (i % 4 === 0) hold = Math.random() * 2 - 1;
+            data[i] = hold;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoffFreq, ctx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + duration);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(volume, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+        } catch (e) {}
+      },
+      playSplash() {
+        this.playNoiseBurst(0.55, 1100, 0.14);
+      },
+      playAirburst() {
+        this.playNoiseBurst(0.7, 1600, 0.16);
+      },
+      playCliffHit(overtopped) {
+        this.playNoiseBurst(0.45, overtopped ? 1300 : 750, overtopped ? 0.13 : 0.08);
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          if (overtopped) {
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            osc.frequency.setValueAtTime(330, ctx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(220, ctx.currentTime + 0.2);
+          } else {
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            osc.frequency.setValueAtTime(554, ctx.currentTime + 0.09);
+            osc.frequency.setValueAtTime(659, ctx.currentTime + 0.18);
+          }
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+      },
+      playUpgrade() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(523, ctx.currentTime);
+          osc.frequency.setValueAtTime(659, ctx.currentTime + 0.06);
+          osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.23);
+        } catch (e) {}
+      },
+      playStageClear() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const notes = [523, 659, 784, 1046, 1318];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            const t = ctx.currentTime + idx * 0.08;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.05, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 1C. LEARN-TO-FLY STYLE CAMPAIGN STAGES & UPGRADE TRACKS
+     * =========================================================================
+     */
+    const CAMPAIGN_SAVE_KEY = 'asteroid_impact_campaign_v1';
+
+    const CAMPAIGN_STAGES = [
+      {
+        id: 1,
+        name: 'COASTAL PIER',
+        desc: 'Vacuum test range! Overtop the 3 m pier from 0.80 km offshore.',
+        distanceKm: 0.80,
+        depth: 120,
+        cliff: 3,
+        atmosphere: false,
+        clearBonus: 180
+      },
+      {
+        id: 2,
+        name: 'HARBOR BLUFF',
+        desc: 'Classic 1-mile challenge! Overtop the 10 m bluff (no air drag yet).',
+        distanceKm: 1.61,
+        depth: 450,
+        cliff: 10,
+        atmosphere: false,
+        clearBonus: 350
+      },
+      {
+        id: 3,
+        name: 'IRON ATMOSPHERE',
+        desc: 'Earth air is ON! Fragile rocks airburst—upgrade to IRON or grow huge!',
+        distanceKm: 2.0,
+        depth: 500,
+        cliff: 15,
+        atmosphere: true,
+        clearBonus: 650
+      },
+      {
+        id: 4,
+        name: 'SEA FORTRESS',
+        desc: 'Deep-ocean strike! Send a 35 m surge across 8.0 km with air drag ON.',
+        distanceKm: 8.0,
+        depth: 1200,
+        cliff: 35,
+        atmosphere: true,
+        clearBonus: 1200
+      },
+      {
+        id: 5,
+        name: 'MEGA-WALL FINALE',
+        desc: 'Final Boss! Unleash an 80 m mega-tsunami from 20 km offshore!',
+        distanceKm: 20.0,
+        depth: 2500,
+        cliff: 80,
+        atmosphere: true,
+        clearBonus: 2500
+      }
+    ];
+
+    const UPGRADE_TRACKS = {
+      radius: {
+        name: 'MASS CORE',
+        unit: 'm',
+        values: [1.0, 2.2, 5.0, 11.0, 24.0, 55.0, 120.0, 210.0],
+        costs:  [0,   75,  160, 320,  620,  1100, 1900,  3200]
+      },
+      velocity: {
+        name: 'THRUSTERS',
+        unit: 'km/s',
+        values: [12.0, 16.0, 22.0, 30.0, 42.0, 56.0, 72.0],
+        costs:  [0,    60,   140,  280,  520,  950,  1650]
+      },
+      material: {
+        name: 'ARMOR CORE',
+        unit: '',
+        values: ['ice', 'porous', 'stony', 'iron'],
+        labels: ['ICE', 'POROUS', 'STONY', 'IRON'],
+        costs:  [0,     90,       220,     480]
+      },
+      angle: {
+        name: 'GUIDANCE',
+        unit: '°',
+        values: [20, 32, 45, 60, 75, 90],
+        costs:  [0,  50, 120, 240, 440, 800]
+      }
+    };
+
+    const game = {
+      mode: 'sandbox', // 'sandbox' | 'game' | 'learn'
+      lastSimMode: 'sandbox',
+      stageIndex: 0,
+      day: 1,
+      cash: 0,
+      stageCleared: false,
+      campaignComplete: false,
+      bestRunupByStage: [0, 0, 0, 0, 0],
+      levels: {
+        radius: 0,
+        velocity: 0,
+        material: 1,
+        angle: 0
+      },
+      sandboxBackup: null,
+      launchAwarded: false
+    };
+
+    function saveCampaign() {
+      try {
+        const payload = {
+          stageIndex: game.stageIndex,
+          day: game.day,
+          cash: game.cash,
+          stageCleared: game.stageCleared,
+          campaignComplete: game.campaignComplete,
+          bestRunupByStage: game.bestRunupByStage,
+          levels: game.levels
+        };
+        localStorage.setItem(CAMPAIGN_SAVE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadCampaign() {
+      try {
+        const raw = localStorage.getItem(CAMPAIGN_SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.stageIndex === 'number') game.stageIndex = Math.min(CAMPAIGN_STAGES.length - 1, Math.max(0, data.stageIndex));
+        if (typeof data.day === 'number') game.day = Math.max(1, data.day);
+        if (typeof data.cash === 'number') game.cash = Math.max(0, data.cash);
+        if (typeof data.stageCleared === 'boolean') game.stageCleared = data.stageCleared;
+        if (typeof data.campaignComplete === 'boolean') game.campaignComplete = data.campaignComplete;
+        if (Array.isArray(data.bestRunupByStage)) game.bestRunupByStage = data.bestRunupByStage;
+        if (data.levels) Object.assign(game.levels, data.levels);
+      } catch (e) {}
+    }
+
+    function resetCampaignSave() {
+      game.stageIndex = 0;
+      game.day = 1;
+      game.cash = 0;
+      game.stageCleared = false;
+      game.campaignComplete = false;
+      game.bestRunupByStage = [0, 0, 0, 0, 0];
+      game.levels = { radius: 0, velocity: 0, material: 1, angle: 0 };
+      saveCampaign();
+      els.payoutCard.classList.add('hidden');
+      applyCampaignStatsToState();
+      resetSimulation();
+      renderCampaignUI();
+    }
+
+    function applyCampaignStatsToState() {
+      const stg = CAMPAIGN_STAGES[game.stageIndex];
+      state.material = UPGRADE_TRACKS.material.values[game.levels.material];
+      state.radius = UPGRADE_TRACKS.radius.values[game.levels.radius];
+      state.velocity = UPGRADE_TRACKS.velocity.values[game.levels.velocity];
+      state.angle = UPGRADE_TRACKS.angle.values[game.levels.angle];
+      state.distanceKm = stg.distanceKm;
+      state.depth = stg.depth;
+      state.cliff = stg.cliff;
+      state.atmosphere = stg.atmosphere;
+      state.activePreset = null;
+    }
+
+    function setAppMode(newMode) {
+      if (game.mode === newMode) return;
+      retroAudio.playClick();
+
+      const prevMode = game.mode;
+
+      if (prevMode === 'sandbox' && newMode === 'game') {
+        game.sandboxBackup = {
+          material: state.material,
+          radius: state.radius,
+          velocity: state.velocity,
+          angle: state.angle,
+          distanceKm: state.distanceKm,
+          depth: state.depth,
+          cliff: state.cliff,
+          atmosphere: state.atmosphere,
+          activePreset: state.activePreset
+        };
+      }
+
+      game.mode = newMode;
+
+      els.modeSandboxBtn.classList.toggle('pixel-btn-active', newMode === 'sandbox');
+      els.modeGameBtn.classList.toggle('pixel-btn-active', newMode === 'game');
+      els.modeLearnBtn.classList.toggle('pixel-btn-active', newMode === 'learn');
+
+      if (newMode === 'learn') {
+        els.dashboardGrid.classList.add('hidden');
+        els.learnSection.classList.remove('hidden');
+        updateLearnLiveTrace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      els.learnSection.classList.add('hidden');
+      els.dashboardGrid.classList.remove('hidden');
+
+      if (newMode === 'game') {
+        if (prevMode === 'learn' && game.lastSimMode === 'sandbox') {
+          game.sandboxBackup = {
+            material: state.material,
+            radius: state.radius,
+            velocity: state.velocity,
+            angle: state.angle,
+            distanceKm: state.distanceKm,
+            depth: state.depth,
+            cliff: state.cliff,
+            atmosphere: state.atmosphere,
+            activePreset: state.activePreset
+          };
+        }
+        game.lastSimMode = 'game';
+        els.sandboxPanel.classList.add('hidden');
+        els.campaignPanel.classList.remove('hidden');
+        els.campaignPanel.classList.add('flex');
+        applyCampaignStatsToState();
+        resizeSimCanvas();
+        resetSimulation();
+        renderCampaignUI();
+      } else {
+        if (game.lastSimMode === 'game' && game.sandboxBackup) {
+          Object.assign(state, game.sandboxBackup);
+        }
+        game.lastSimMode = 'sandbox';
+        els.campaignPanel.classList.add('hidden');
+        els.campaignPanel.classList.remove('flex');
+        els.sandboxPanel.classList.remove('hidden');
+        els.payoutCard.classList.add('hidden');
+        resizeSimCanvas();
+        resetSimulation();
+      }
+    }
+
+    function updateLearnLiveTrace() {
+      const p = state.physics;
+      if (!p || !els.learnLiveTrace) return;
+      const matName = p.mat.name;
+      if (p.isAirburst) {
+        els.learnLiveTrace.textContent =
+          `${state.radius.toFixed(1)}m ${matName} @ ${state.velocity.toFixed(1)} km/s → Mass ${formatMass(p.mass)} → AIRBURST at ${p.burstAltKm.toFixed(1)} km (0.0 m wave)`;
+      } else {
+        els.learnLiveTrace.textContent =
+          `${state.radius < 10 ? state.radius.toFixed(2) : state.radius.toFixed(1)}m ${matName} @ ${state.velocity.toFixed(1)} km/s → Mass ${formatMass(p.mass)} → Cavity ${Math.round(p.Rc)}m → Run-up ${formatHeight(p.runup)} vs ${state.cliff}m cliff (${p.verdict})`;
+      }
+    }
+
+    function renderCampaignUI() {
+      const stg = CAMPAIGN_STAGES[game.stageIndex];
+      const best = game.bestRunupByStage[game.stageIndex] || 0;
+      const pct = Math.min(100, (best / stg.cliff) * 100);
+
+      els.campStageBadge.textContent = game.campaignComplete
+        ? 'ALL CLEARED!'
+        : `STAGE ${stg.id} / ${CAMPAIGN_STAGES.length}`;
+      els.campDayVal.textContent = `DAY ${game.day}`;
+      els.campStageTitle.textContent = stg.name;
+      els.campGoalText.textContent = stg.desc;
+      els.campAtmTag.textContent = stg.atmosphere ? 'ATMOSPHERE: ON' : 'ATMOSPHERE: OFF';
+      els.campAtmTag.className = stg.atmosphere
+        ? 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-amber-300 font-medium'
+        : 'px-2 py-0.5 rounded bg-[#071525] border border-[#244d73] text-[#38e8d6] font-medium';
+      els.campBestText.textContent = `BEST: ${formatHeight(best)} / ${stg.cliff}m`;
+      els.campBestBar.style.width = `${pct}%`;
+      els.campCashVal.textContent = `$${game.cash.toLocaleString()}`;
+
+      const canAdvance = game.stageCleared && game.stageIndex < CAMPAIGN_STAGES.length - 1;
+      els.campNextStageBtn.classList.toggle('hidden', !canAdvance);
+
+      const keys = ['radius', 'velocity', 'material', 'angle'];
+      els.upgradeShopList.innerHTML = keys.map(key => {
+        const track = UPGRADE_TRACKS[key];
+        const lvl = game.levels[key];
+        const maxLvl = track.values.length - 1;
+        const isMax = lvl >= maxLvl;
+        const curLabel = track.labels
+          ? track.labels[lvl]
+          : `${track.values[lvl]}${track.unit}`;
+        const nextLabel = isMax
+          ? 'MAXED'
+          : (track.labels ? track.labels[lvl + 1] : `${track.values[lvl + 1]}${track.unit}`);
+        const cost = isMax ? 0 : track.costs[lvl + 1];
+        const canAfford = !isMax && game.cash >= cost;
+
+        const pips = track.values.map((_, idx) => {
+          const filled = idx <= lvl;
+          return `<span class="inline-block h-2 flex-1 rounded-sm ${filled ? 'bg-[#38e8d6]' : 'bg-[#151c36]'} border border-[#04060d]"></span>`;
+        }).join('');
+
+        return `
+          <div class="pixel-inset p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">${track.name}</div>
+                <div class="text-[11px] font-mono text-[#38e8d6]">${curLabel} ${isMax ? '' : '&#8594; ' + nextLabel}</div>
+              </div>
+              <button type="button" data-upgrade="${key}" ${canAfford ? '' : 'disabled'}
+                class="upgrade-buy-btn pixel-btn px-2.5 py-1.5 font-pixel text-xs ${canAfford ? 'text-amber-300 border-amber-400/70' : 'text-slate-400'}">
+                ${isMax ? 'MAX' : '$' + cost.toLocaleString()}
+              </button>
+            </div>
+            <div class="flex gap-1">${pips}</div>
+          </div>
+        `;
+      }).join('');
+
+      els.upgradeShopList.querySelectorAll('.upgrade-buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => buyUpgrade(btn.dataset.upgrade));
+      });
+    }
+
+    function buyUpgrade(key) {
+      const track = UPGRADE_TRACKS[key];
+      const lvl = game.levels[key];
+      if (!track || lvl >= track.values.length - 1) return;
+      const cost = track.costs[lvl + 1];
+      if (game.cash < cost) return;
+
+      game.cash -= cost;
+      game.levels[key] = lvl + 1;
+      retroAudio.playUpgrade();
+      saveCampaign();
+      applyCampaignStatsToState();
+      resetSimulation();
+      renderCampaignUI();
+    }
+
+    function advanceCampaignStage() {
+      if (game.stageIndex >= CAMPAIGN_STAGES.length - 1) return;
+      retroAudio.playClick();
+      game.stageIndex += 1;
+      game.stageCleared = false;
+      els.payoutCard.classList.add('hidden');
+      saveCampaign();
+      applyCampaignStatsToState();
+      resetSimulation();
+      renderCampaignUI();
+    }
+
+    function handleCampaignLaunchComplete() {
+      if (game.mode !== 'game' || game.launchAwarded) return;
+      game.launchAwarded = true;
+
+      const stg = CAMPAIGN_STAGES[game.stageIndex];
+      const p = state.physics;
+      const runup = p.isAirburst ? 0 : p.runup;
+
+      const wavePay = Math.round(runup * (18 + game.stageIndex * 8));
+      const energyPay = Math.max(25, Math.round(Math.log10(Math.max(10, p.impactEnergyJ)) * 3.5));
+      let recordBonus = 0;
+      const prevBest = game.bestRunupByStage[game.stageIndex] || 0;
+      if (runup > prevBest + 0.01) {
+        game.bestRunupByStage[game.stageIndex] = runup;
+        recordBonus = 40 + game.stageIndex * 35;
+      }
+
+      let clearBonus = 0;
+      let justCleared = false;
+      if (!p.isAirburst && runup >= stg.cliff && !game.stageCleared) {
+        game.stageCleared = true;
+        justCleared = true;
+        clearBonus = stg.clearBonus;
+        if (game.stageIndex === CAMPAIGN_STAGES.length - 1) {
+          game.campaignComplete = true;
+        }
+        retroAudio.playStageClear();
+      }
+
+      const totalEarned = wavePay + energyPay + recordBonus + clearBonus;
+      game.cash += totalEarned;
+
+      els.payoutDayLabel.textContent = justCleared
+        ? `DAY ${game.day} — STAGE CLEARED!`
+        : `DAY ${game.day} LAUNCH REPORT`;
+      els.payoutTotalVal.textContent = `+$${totalEarned.toLocaleString()}`;
+
+      const lines = [];
+      if (p.isAirburst) {
+        lines.push(`<div class="text-amber-300">AIRBURST! Upgrade ARMOR CORE to IRON or grow MASS CORE to survive entry!</div>`);
+      } else {
+        lines.push(`<div class="flex justify-between"><span>WAVE HEIGHT (${formatHeight(runup)})</span><span class="font-mono text-[#38e8d6]">+$${wavePay.toLocaleString()}</span></div>`);
+      }
+      lines.push(`<div class="flex justify-between"><span>IMPACT TELEMETRY DATA</span><span class="font-mono text-slate-300">+$${energyPay.toLocaleString()}</span></div>`);
+      if (recordBonus > 0) {
+        lines.push(`<div class="flex justify-between text-amber-300"><span>NEW STAGE RECORD!</span><span class="font-mono">+$${recordBonus.toLocaleString()}</span></div>`);
+      }
+      if (clearBonus > 0) {
+        lines.push(`<div class="flex justify-between text-emerald-400 font-bold"><span>STAGE ${stg.id} CLEAR BONUS!</span><span class="font-mono">+$${clearBonus.toLocaleString()}</span></div>`);
+      }
+      if (game.campaignComplete && justCleared) {
+        lines.push(`<div class="mt-1 p-2 rounded bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-bold text-center">CAMPAIGN COMPLETE IN ${game.day} DAYS!</div>`);
+      }
+
+      els.payoutLines.innerHTML = lines.join('');
+      const showAdvance = game.stageCleared && game.stageIndex < CAMPAIGN_STAGES.length - 1;
+      els.payoutNextBtn.classList.toggle('hidden', !showAdvance);
+      els.payoutCard.classList.remove('hidden');
+
+      game.day += 1;
+      saveCampaign();
+      renderCampaignUI();
+    }
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE & LOGARITHMIC RADIUS HELPERS
+     * =========================================================================
+     */
+    const MIN_R = 0.2;
+    const MAX_R = 250.0;
+
+    function sliderToRadius(val) {
+      const t = val / 1000;
+      return MIN_R * Math.pow(MAX_R / MIN_R, t);
+    }
+
+    function radiusToSlider(r) {
+      const clamped = Math.max(MIN_R, Math.min(MAX_R, r));
+      return Math.round(1000 * Math.log(clamped / MIN_R) / Math.log(MAX_R / MIN_R));
+    }
+
+    const state = {
+      material: 'stony',
+      radius: 10.0,
+      velocity: 17.0,
+      angle: 45,
+      distanceKm: 1.61,
+      depth: 500,
+      cliff: 10,
+      atmosphere: false,
+      activePreset: 'baseline',
+      physics: null
+    };
+
+    /**
+     * =========================================================================
+     * 3. CORE IMPACT & TSUNAMI PHYSICS ENGINE
+     * =========================================================================
+     */
+    function computeImpactAtDistance(params, distMeters) {
+      const mat = MATERIALS[params.material];
+      const Ri = params.radius;
+      const Di = 2 * Ri;
+      const v0 = params.velocity * 1000;
+      const sinTheta = Math.sin((params.angle * Math.PI) / 180);
+
+      const volume = (4 / 3) * Math.PI * Math.pow(Ri, 3);
+      const mass = volume * mat.rho;
+      const entryEnergyJ = 0.5 * mass * v0 * v0;
+
+      let vImpact = v0;
+      let isAirburst = false;
+      let burstAltKm = 0;
+
+      if (params.atmosphere) {
+        const vTerm = Math.sqrt((8 * Ri * mat.rho * G) / (3 * RHO_AIR0 * C_DRAG));
+        const dragExponent = (3 * C_DRAG * RHO_AIR0 * H_ATM) / (8 * mat.rho * Ri * sinTheta);
+        const vBraked = v0 * Math.exp(-dragExponent);
+        vImpact = Math.max(vTerm, vBraked);
+
+        const maxRamPressure = RHO_AIR0 * v0 * v0;
+        if (Ri >= 1.5 && maxRamPressure > mat.Y && dragExponent > 0.04) {
+          const rhoBreak = mat.Y / (v0 * v0);
+          const zBreak = Math.max(0, -H_ATM * Math.log(Math.min(1, rhoBreak / RHO_AIR0)));
+          if (zBreak > 3000 && Ri < 45) {
+            isAirburst = true;
+            burstAltKm = zBreak / 1000;
+            vImpact = 0;
+          }
+        }
+      }
+
+      const impactEnergyJ = isAirburst ? entryEnergyJ : 0.5 * mass * vImpact * vImpact;
+      const energyKt = impactEnergyJ / JOULES_PER_KT;
+
+      let Rc = 0;
+      let A0 = 0;
+      let waveAtCliff = 0;
+      let runup = 0;
+
+      if (!isAirburst && vImpact > 0) {
+        const Dtc =
+          1.161 *
+          Math.pow(mat.rho / RHO_W, 1 / 3) *
+          Math.pow(Di, 0.78) *
+          Math.pow(vImpact, 0.44) *
+          Math.pow(G, -0.22) *
+          Math.pow(sinTheta, 1 / 3);
+
+        Rc = Dtc / 2;
+        A0 = Math.min(0.14 * Rc, 0.78 * params.depth);
+
+        const rEff = Math.max(Rc, distMeters);
+        const shallowWeight = Math.min(1, Rc / (params.depth * 0.8));
+        const exponent = 1.0 - 0.5 * shallowWeight;
+
+        waveAtCliff = A0 * Math.pow(Rc / rEff, exponent);
+        runup = waveAtCliff * RUNUP_FACTOR;
+      }
+
+      const waveSpeed = Math.sqrt(G * params.depth);
+      const waveTimeSec = distMeters / Math.max(1, waveSpeed);
+      const shockTimeSec = distMeters / C_SOUND;
+
+      let verdict = 'SAFE';
+      if (isAirburst) verdict = 'AIRBURST';
+      else if (runup >= params.cliff) verdict = 'OVERTOPPED';
+      else if (runup >= params.cliff * 0.75) verdict = 'SPRAY';
+
+      return {
+        mat, mass, entryEnergyJ, impactEnergyJ, energyKt,
+        vImpact, isAirburst, burstAltKm, Rc, A0,
+        waveAtCliff, runup, waveSpeed, waveTimeSec, shockTimeSec, verdict
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 4. DOM REFERENCES & FORMATTERS
+     * =========================================================================
+     */
+    const els = {
+      dashboardGrid: document.getElementById('dashboardGrid'),
+      learnSection: document.getElementById('learnSection'),
+      learnLiveTrace: document.getElementById('learnLiveTrace'),
+      learnBackSandboxBtn: document.getElementById('learnBackSandboxBtn'),
+      learnPlayGameBtn: document.getElementById('learnPlayGameBtn'),
+      learnExpBtns: document.querySelectorAll('.learn-exp-btn'),
+
+      radiusSlider: document.getElementById('radiusSlider'),
+      velocitySlider: document.getElementById('velocitySlider'),
+      angleSlider: document.getElementById('angleSlider'),
+      distanceSlider: document.getElementById('distanceSlider'),
+      depthSlider: document.getElementById('depthSlider'),
+      cliffSlider: document.getElementById('cliffSlider'),
+      atmosphereToggle: document.getElementById('atmosphereToggle'),
+      atmModeHint: document.getElementById('atmModeHint'),
+
+      radiusVal: document.getElementById('radiusVal'),
+      velocityVal: document.getElementById('velocityVal'),
+      angleVal: document.getElementById('angleVal'),
+      distanceVal: document.getElementById('distanceVal'),
+      depthVal: document.getElementById('depthVal'),
+      cliffVal: document.getElementById('cliffVal'),
+
+      calcMassReadout: document.getElementById('calcMassReadout'),
+      calcDensityReadout: document.getElementById('calcDensityReadout'),
+      calcStrengthReadout: document.getElementById('calcStrengthReadout'),
+
+      verdictBanner: document.getElementById('verdictBanner'),
+      verdictBadge: document.getElementById('verdictBadge'),
+      verdictRatio: document.getElementById('verdictRatio'),
+      verdictDesc: document.getElementById('verdictDesc'),
+
+      energyReadout: document.getElementById('energyReadout'),
+      energySub: document.getElementById('energySub'),
+      splashSpeedReadout: document.getElementById('splashSpeedReadout'),
+      splashSpeedSub: document.getElementById('splashSpeedSub'),
+      cavityReadout: document.getElementById('cavityReadout'),
+      rimWaveSub: document.getElementById('rimWaveSub'),
+      openWaveReadout: document.getElementById('openWaveReadout'),
+      runupReadout: document.getElementById('runupReadout'),
+      cliffCompareSub: document.getElementById('cliffCompareSub'),
+      waveTimeReadout: document.getElementById('waveTimeReadout'),
+      shockTimeSub: document.getElementById('shockTimeSub'),
+
+      presetBtns: document.querySelectorAll('.preset-btn'),
+      matBtns: document.querySelectorAll('.mat-btn'),
+
+      simContainer: document.getElementById('simContainer'),
+      simCanvas: document.getElementById('simCanvas'),
+      launchBtn: document.getElementById('launchBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      simPhaseBadge: document.getElementById('simPhaseBadge'),
+      hudDist: document.getElementById('hudDist'),
+      hudCliff: document.getElementById('hudCliff'),
+      hudRunup: document.getElementById('hudRunup'),
+      simBannerTitle: document.getElementById('simBannerTitle'),
+      simBannerSub: document.getElementById('simBannerSub'),
+
+      sfxToggleBtn: document.getElementById('sfxToggleBtn'),
+      sfxDot: document.getElementById('sfxDot'),
+      sfxLabel: document.getElementById('sfxLabel'),
+
+      modeSandboxBtn: document.getElementById('modeSandboxBtn'),
+      modeGameBtn: document.getElementById('modeGameBtn'),
+      modeLearnBtn: document.getElementById('modeLearnBtn'),
+      sandboxPanel: document.getElementById('sandboxPanel'),
+      campaignPanel: document.getElementById('campaignPanel'),
+      campStageBadge: document.getElementById('campStageBadge'),
+      campDayVal: document.getElementById('campDayVal'),
+      campStageTitle: document.getElementById('campStageTitle'),
+      campGoalText: document.getElementById('campGoalText'),
+      campAtmTag: document.getElementById('campAtmTag'),
+      campBestText: document.getElementById('campBestText'),
+      campBestBar: document.getElementById('campBestBar'),
+      campCashVal: document.getElementById('campCashVal'),
+      upgradeShopList: document.getElementById('upgradeShopList'),
+      campNextStageBtn: document.getElementById('campNextStageBtn'),
+      campResetBtn: document.getElementById('campResetBtn'),
+      payoutCard: document.getElementById('payoutCard'),
+      payoutDayLabel: document.getElementById('payoutDayLabel'),
+      payoutTotalVal: document.getElementById('payoutTotalVal'),
+      payoutLines: document.getElementById('payoutLines'),
+      payoutNextBtn: document.getElementById('payoutNextBtn'),
+
+      varInfoModal: document.getElementById('varInfoModal'),
+      varInfoTitle: document.getElementById('varInfoTitle'),
+      varInfoSymbol: document.getElementById('varInfoSymbol'),
+      varInfoMeaning: document.getElementById('varInfoMeaning'),
+      varInfoEffect: document.getElementById('varInfoEffect'),
+      varInfoFormula: document.getElementById('varInfoFormula'),
+      varInfoCloseBtn: document.getElementById('varInfoCloseBtn'),
+      infoBtns: document.querySelectorAll('.info-btn')
+    };
+
+    function formatMass(kg) {
+      if (kg < 1000) return `${kg.toFixed(1)} kg`;
+      const tons = kg / 1000;
+      if (tons < 1e6) return `${Math.round(tons).toLocaleString()} t`;
+      return `${(tons / 1e6).toFixed(2)} Mt`;
+    }
+
+    function formatEnergy(kt) {
+      if (kt < 0.001) return `${(kt * 1e6).toFixed(1)} kg`;
+      if (kt < 1) return `${(kt * 1000).toFixed(1)} t`;
+      if (kt < 1000) return `${kt.toFixed(1)} kt`;
+      return `${(kt / 1000).toFixed(2)} MT`;
+    }
+
+    function formatHeight(m) {
+      if (m < 0.01) return '< 0.01 m';
+      if (m < 10) return `${m.toFixed(2)} m`;
+      return `${m.toFixed(1)} m`;
+    }
+
+    /**
+     * =========================================================================
+     * 4B. VARIABLE INFORMATION POP-UP MODAL HANDLERS
+     * =========================================================================
+     */
+    function openVarInfo(key) {
+      const info = VARIABLE_INFO[key];
+      if (!info) return;
+      retroAudio.playClick();
+      els.varInfoTitle.textContent = info.title;
+      els.varInfoSymbol.textContent = info.symbol;
+      els.varInfoMeaning.textContent = info.meaning;
+      els.varInfoEffect.textContent = info.effect;
+      els.varInfoFormula.textContent = info.formula;
+      els.varInfoModal.classList.remove('hidden');
+      els.varInfoModal.classList.add('flex');
+    }
+
+    function closeVarInfo() {
+      els.varInfoModal.classList.add('hidden');
+      els.varInfoModal.classList.remove('flex');
+    }
+
+    /**
+     * =========================================================================
+     * 5. CHART.JS: WAVE DECAY GRAPH
+     * =========================================================================
+     */
+    let waveChart = null;
+
+    function initChart() {
+      try {
+        if (typeof Chart === 'undefined') {
+          document.getElementById('chartFallback').classList.remove('hidden');
+          return;
+        }
+
+        const ctx = document.getElementById('waveChart').getContext('2d');
+        waveChart = new Chart(ctx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              {
+                label: 'Run-up Height (m)',
+                data: [],
+                showLine: true,
+                borderColor: '#38e8d6',
+                backgroundColor: 'rgba(56, 232, 214, 0.14)',
+                borderWidth: 2.5,
+                pointRadius: 0,
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: 'Cliff Height',
+                data: [],
+                showLine: true,
+                borderColor: '#ff6b7a',
+                borderDash: [6, 5],
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+              },
+              {
+                label: 'Impact Distance',
+                data: [],
+                backgroundColor: '#fbbf24',
+                borderColor: '#ffffff',
+                borderWidth: 2,
+                pointStyle: 'circle',
+                pointRadius: 6,
+                pointHoverRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: 'nearest', intersect: false },
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                align: 'end',
+                labels: {
+                  color: '#cbd5e1',
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  usePointStyle: true,
+                  font: { family: 'Inter', size: 11, weight: '500' }
+                }
+              },
+              tooltip: {
+                cornerRadius: 8,
+                backgroundColor: 'rgba(8, 11, 22, 0.96)',
+                borderColor: 'rgba(56, 232, 214, 0.45)',
+                borderWidth: 1,
+                titleFont: { family: 'JetBrains Mono', size: 11 },
+                bodyFont: { family: 'JetBrains Mono', size: 11 },
+                callbacks: {
+                  label: (c) => ` ${c.dataset.label}: ${c.parsed.y.toFixed(2)} m @ ${c.parsed.x.toFixed(2)} km`
+                }
+              }
+            },
+            scales: {
+              x: {
+                type: 'linear',
+                min: 0.5,
+                max: 50,
+                title: {
+                  display: true,
+                  text: 'Impact Distance (km)',
+                  color: '#94a3b8',
+                  font: { family: 'Inter', size: 11, weight: '600' }
+                },
+                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              y: {
+                min: 0,
+                suggestedMax: 30,
+                title: {
+                  display: true,
+                  text: 'Cliff Run-up (m)',
+                  color: '#94a3b8',
+                  font: { family: 'Inter', size: 11, weight: '600' }
+                },
+                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Chart init error:', err);
+        document.getElementById('chartFallback').classList.remove('hidden');
+      }
+    }
+
+    function updateChart() {
+      if (!waveChart) return;
+      const distancesKm = [0.5, 0.8, 1.2, 1.61, 2.2, 3, 4.5, 6, 8, 11, 15, 20, 25, 32, 40, 50];
+      const curvePts = distancesKm.map(dkm => {
+        const res = computeImpactAtDistance(state, dkm * 1000);
+        return { x: dkm, y: Number(res.runup.toFixed(3)) };
+      });
+      const cliffLine = [{ x: 0.5, y: state.cliff }, { x: 50, y: state.cliff }];
+      const currentPt = [{ x: state.distanceKm, y: Number(state.physics.runup.toFixed(3)) }];
+
+      waveChart.data.datasets[0].data = curvePts;
+      waveChart.data.datasets[1].data = cliffLine;
+      waveChart.data.datasets[2].data = currentPt;
+
+      const maxCurve = Math.max(...curvePts.map(p => p.y), state.cliff * 1.4, 15);
+      waveChart.options.scales.y.suggestedMax = Math.ceil(maxCurve / 5) * 5;
+      waveChart.update();
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI SYNCHRONIZATION
+     * =========================================================================
+     */
+    function updateUI() {
+      const p = computeImpactAtDistance(state, state.distanceKm * 1000);
+      state.physics = p;
+
+      els.radiusSlider.value = radiusToSlider(state.radius);
+      els.velocitySlider.value = state.velocity;
+      els.angleSlider.value = state.angle;
+      els.distanceSlider.value = state.distanceKm;
+      els.depthSlider.value = state.depth;
+      els.cliffSlider.value = state.cliff;
+      els.atmosphereToggle.checked = state.atmosphere;
+
+      const miles = state.distanceKm / 1.60934;
+      els.radiusVal.textContent = state.radius < 10 ? `${state.radius.toFixed(2)} m` : `${state.radius.toFixed(1)} m`;
+      els.velocityVal.textContent = `${state.velocity.toFixed(1)} km/s`;
+      els.angleVal.textContent = `${state.angle}°`;
+      els.distanceVal.textContent = `${state.distanceKm.toFixed(2)}km (${miles.toFixed(2)}mi)`;
+      els.depthVal.textContent = `${state.depth.toLocaleString()} m`;
+      els.cliffVal.textContent = `${state.cliff} m`;
+
+      els.atmModeHint.textContent = state.atmosphere
+        ? 'ON: Air drag + breakup'
+        : 'OFF: Direct ocean hit';
+
+      els.calcMassReadout.textContent = formatMass(p.mass);
+      els.calcDensityReadout.textContent = `${p.mat.rho.toLocaleString()} kg/m³`;
+      els.calcStrengthReadout.textContent = `${(p.mat.Y / 1e6).toFixed(1)} MPa`;
+
+      els.energyReadout.textContent = formatEnergy(p.energyKt);
+      els.energySub.textContent = p.isAirburst ? 'AIRBURST YIELD' : 'SPLASH YIELD';
+
+      if (p.isAirburst) {
+        els.splashSpeedReadout.textContent = '0.0 km/s';
+        els.splashSpeedSub.textContent = `BURST @ ${p.burstAltKm.toFixed(1)}km`;
+      } else {
+        els.splashSpeedReadout.textContent = p.vImpact >= 1000
+          ? `${(p.vImpact / 1000).toFixed(1)} km/s`
+          : `${Math.round(p.vImpact)} m/s`;
+        els.splashSpeedSub.textContent = state.atmosphere ? 'AFTER DRAG' : 'NO AIR DRAG';
+      }
+
+      els.cavityReadout.textContent = p.isAirburst ? '0 m' : `${Math.round(p.Rc).toLocaleString()} m`;
+      els.rimWaveSub.textContent = p.isAirburst ? 'NO CAVITY' : `RIM: ${formatHeight(p.A0)}`;
+      els.openWaveReadout.textContent = p.isAirburst ? '0.0 m' : formatHeight(p.waveAtCliff);
+      els.runupReadout.textContent = p.isAirburst ? '0.0 m' : formatHeight(p.runup);
+      els.cliffCompareSub.textContent = `CLIFF: ${state.cliff} m`;
+      els.waveTimeReadout.textContent = p.isAirburst ? 'N/A' : `${Math.round(p.waveTimeSec)} s`;
+      els.shockTimeSub.textContent = `BLAST: ${p.shockTimeSec.toFixed(1)} s`;
+
+      if (p.verdict === 'AIRBURST') {
+        els.verdictBanner.className = 'p-4 rounded-lg border bg-amber-500/10 border-amber-400/50';
+        els.verdictBadge.className = 'font-pixel text-xs px-2.5 py-0.5 rounded bg-amber-400 text-slate-950';
+        els.verdictBadge.textContent = 'MID-AIR AIRBURST';
+        els.verdictRatio.className = 'font-mono text-xs text-amber-300 font-semibold';
+        els.verdictRatio.textContent = `Burst @ ${p.burstAltKm.toFixed(1)} km`;
+        els.verdictDesc.textContent = `Air pressure shattered the ${p.mat.name.toLowerCase()} mid-air! No ocean wave forms, only a shockwave in ${p.shockTimeSec.toFixed(1)} s.`;
+      } else if (p.verdict === 'OVERTOPPED') {
+        els.verdictBanner.className = 'p-4 rounded-lg border bg-rose-500/10 border-rose-400/50';
+        els.verdictBadge.className = 'font-pixel text-xs px-2.5 py-0.5 rounded bg-rose-500 text-white';
+        els.verdictBadge.textContent = 'CLIFF OVERTOPPED';
+        els.verdictRatio.className = 'font-mono text-xs text-rose-300 font-semibold';
+        els.verdictRatio.textContent = `${formatHeight(p.runup)} ≥ ${state.cliff} m`;
+        els.verdictDesc.textContent = `The reflected wave clears the ${state.cliff} m cliff and hits the observer ~${Math.round(p.waveTimeSec)} s after splashdown.`;
+      } else if (p.verdict === 'SPRAY') {
+        els.verdictBanner.className = 'p-4 rounded-lg border bg-amber-500/10 border-amber-400/50';
+        els.verdictBadge.className = 'font-pixel text-xs px-2.5 py-0.5 rounded bg-amber-400 text-slate-950';
+        els.verdictBadge.textContent = 'SPRAY WARNING';
+        els.verdictRatio.className = 'font-mono text-xs text-amber-300 font-semibold';
+        els.verdictRatio.textContent = `${formatHeight(p.runup)} vs ${state.cliff} m`;
+        els.verdictDesc.textContent = `Main surge stops just below the crest, soaking anyone standing near the edge with heavy spray.`;
+      } else {
+        els.verdictBanner.className = 'p-4 rounded-lg border bg-emerald-500/10 border-emerald-400/50';
+        els.verdictBadge.className = 'font-pixel text-xs px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950';
+        els.verdictBadge.textContent = 'OBSERVER SAFE';
+        els.verdictRatio.className = 'font-mono text-xs text-emerald-300 font-semibold';
+        els.verdictRatio.textContent = `${formatHeight(p.runup)} < ${state.cliff} m`;
+        els.verdictDesc.textContent = `The ocean wave breaks safely below the ${state.cliff} m cliff face. The observer stays dry.`;
+      }
+
+      els.matBtns.forEach(btn => {
+        btn.classList.toggle('pixel-btn-active', btn.dataset.material === state.material);
+      });
+      els.presetBtns.forEach(btn => {
+        btn.classList.toggle('pixel-btn-active', btn.dataset.preset === state.activePreset);
+      });
+
+      els.hudDist.textContent = `${state.distanceKm.toFixed(2)} km`;
+      els.hudCliff.textContent = `${state.cliff} m`;
+      els.hudRunup.textContent = p.isAirburst ? '0.0 m' : formatHeight(p.runup);
+
+      updateChart();
+      updateLearnLiveTrace();
+      if (sim.phase === 'idle') {
+        els.simPhaseBadge.textContent = 'READY';
+        els.simBannerTitle.textContent = 'READY FOR IMPACT';
+        els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-[#38e8d6]';
+        els.simBannerSub.textContent = p.isAirburst
+          ? 'Projected: Mid-Air Airburst'
+          : `Projected: ${formatHeight(p.runup)} run-up vs ${state.cliff} m cliff`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. DEEP-SPACE PIXEL-ART 2D OCEAN CROSS-SECTION SIMULATION
+     * =========================================================================
+     */
+    const sim = {
+      ctx: null,
+      w: 240,
+      h: 280,
+      stars: [],
+      nebulaDust: [],
+      constellation: [],
+      shootingStars: [],
+      nextShootingStar: 2.5,
+      bubbles: [],
+      particles: [],
+      phase: 'idle',
+      time: 0,
+      phaseTime: 0,
+      meteorX: 0,
+      meteorY: 0,
+      waveProgress: 0,
+      runupAnim: 0,
+      flashAlpha: 0,
+      shockRadius: 0,
+      screenShake: 0,
+      personSwept: false
+    };
+
+    function generateStars() {
+      sim.stars = [];
+      const starPalette = ['#f8fafc', '#e0f2fe', '#c7d2fe', '#fef08a', '#bae6fd'];
+      for (let i = 0; i < 68; i++) {
+        sim.stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.58,
+          size: Math.random() > 0.84 ? 2 : 1,
+          color: starPalette[Math.floor(Math.random() * starPalette.length)],
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.5 + Math.random() * 2.2
+        });
+      }
+
+      // Diagonal Milky Way / Nebula stardust band across upper sky
+      sim.nebulaDust = [];
+      for (let i = 0; i < 55; i++) {
+        const t = Math.random();
+        const spread = (Math.random() - 0.5) * 0.14;
+        sim.nebulaDust.push({
+          x: t,
+          y: 0.44 - t * 0.34 + spread,
+          size: Math.random() > 0.65 ? 2 : 1,
+          color: Math.random() > 0.45 ? 'rgba(129, 140, 248, 0.24)' : 'rgba(56, 232, 214, 0.20)'
+        });
+      }
+
+      // Crisp 5-star constellation in upper center sky
+      sim.constellation = [
+        { x: 0.36, y: 0.13 },
+        { x: 0.44, y: 0.09 },
+        { x: 0.52, y: 0.14 },
+        { x: 0.59, y: 0.11 },
+        { x: 0.65, y: 0.17 }
+      ];
+
+      sim.bubbles = [];
+      for (let i = 0; i < 16; i++) {
+        sim.bubbles.push({
+          x: Math.random() * 0.72,
+          y: Math.random(),
+          speed: 0.08 + Math.random() * 0.14,
+          size: Math.random() > 0.65 ? 2 : 1,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resizeSimCanvas() {
+      const rect = els.simContainer.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const targetW = 240;
+      const aspect = rect.height / rect.width;
+      sim.w = targetW;
+      sim.h = Math.max(200, Math.round(targetW * aspect));
+      els.simCanvas.width = sim.w;
+      els.simCanvas.height = sim.h;
+      sim.ctx = els.simCanvas.getContext('2d');
+      sim.ctx.imageSmoothingEnabled = false;
+    }
+
+    function getSceneGeometry() {
+      const w = sim.w;
+      const h = sim.h;
+      const seaY = Math.floor(h * 0.68);
+      const cliffX = Math.floor(w * 0.76);
+      const impactX = Math.floor(w * 0.20);
+
+      const maxFeatureM = Math.max(state.cliff * 1.6, (state.physics ? state.physics.runup : 20) * 1.25, 18);
+      const maxVertPx = h * 0.40;
+      const pxPerMeter = maxVertPx / maxFeatureM;
+      const cliffTopY = Math.floor(seaY - state.cliff * pxPerMeter);
+
+      return { w, h, seaY, cliffX, impactX, pxPerMeter, cliffTopY };
+    }
+
+    function resetSimulation() {
+      sim.phase = 'idle';
+      sim.phaseTime = 0;
+      sim.waveProgress = 0;
+      sim.runupAnim = 0;
+      sim.flashAlpha = 0;
+      sim.shockRadius = 0;
+      sim.screenShake = 0;
+      sim.personSwept = false;
+      sim.particles = [];
+      els.simPhaseBadge.textContent = 'READY';
+      updateUI();
+    }
+
+    function startImpactSim() {
+      resetSimulation();
+      game.launchAwarded = false;
+      sim.phase = 'entry';
+      sim.phaseTime = 0;
+      retroAudio.playEntryWhistle();
+      els.simPhaseBadge.textContent = 'ENTRY';
+      els.simBannerTitle.textContent = 'METEORITE INCOMING!';
+      els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-amber-300';
+      els.simBannerSub.textContent = `Speed ${state.velocity.toFixed(1)} km/s @ ${state.angle}°`;
+    }
+
+    function spawnSplashParticles(x, y, colors, count, speedScale) {
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * (0.08 + Math.random() * 0.84);
+        const spd = (35 + Math.random() * 95) * speedScale;
+        sim.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          decay: 0.8 + Math.random() * 0.75,
+          size: Math.random() > 0.5 ? 3 : 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function updateSimulation(dt) {
+      sim.time += dt;
+      sim.phaseTime += dt;
+
+      const geo = getSceneGeometry();
+      const p = state.physics;
+      if (!p) return;
+
+      // Drift underwater pixel bubbles upward
+      for (const b of sim.bubbles) {
+        b.y -= b.speed * dt;
+        if (b.y < 0) {
+          b.y = 1;
+          b.x = Math.random() * 0.72;
+        }
+      }
+
+      // Occasional background shooting stars in the night sky
+      sim.nextShootingStar -= dt;
+      if (sim.nextShootingStar <= 0) {
+        sim.nextShootingStar = 3.2 + Math.random() * 4.5;
+        sim.shootingStars.push({
+          x: geo.w * (0.15 + Math.random() * 0.65),
+          y: geo.h * (0.04 + Math.random() * 0.22),
+          vx: 85 + Math.random() * 45,
+          vy: 28 + Math.random() * 20,
+          life: 1.0
+        });
+      }
+      for (let i = sim.shootingStars.length - 1; i >= 0; i--) {
+        const ss = sim.shootingStars[i];
+        ss.x += ss.vx * dt;
+        ss.y += ss.vy * dt;
+        ss.life -= 1.6 * dt;
+        if (ss.life <= 0) sim.shootingStars.splice(i, 1);
+      }
+
+      // Update splash / fireball particles
+      for (let i = sim.particles.length - 1; i >= 0; i--) {
+        const pt = sim.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 155 * dt;
+        pt.life -= pt.decay * dt;
+        if (pt.life <= 0) sim.particles.splice(i, 1);
+      }
+
+      if (sim.flashAlpha > 0) sim.flashAlpha = Math.max(0, sim.flashAlpha - 2.2 * dt);
+      if (sim.screenShake > 0) sim.screenShake = Math.max(0, sim.screenShake - 14 * dt);
+
+      if (sim.phase === 'entry') {
+        const entryDuration = 0.8;
+        const t = Math.min(1, sim.phaseTime / entryDuration);
+        const rad = (state.angle * Math.PI) / 180;
+        const targetY = p.isAirburst ? geo.seaY - geo.h * 0.28 : geo.seaY;
+        const travelDist = geo.h * 0.72;
+        const startX = geo.impactX - Math.cos(rad) * travelDist;
+        const startY = targetY - Math.sin(rad) * travelDist;
+
+        sim.meteorX = startX + (geo.impactX - startX) * t;
+        sim.meteorY = startY + (targetY - startY) * t;
+
+        for (let k = 0; k < 2; k++) {
+          sim.particles.push({
+            x: sim.meteorX + (Math.random() - 0.5) * 4,
+            y: sim.meteorY + (Math.random() - 0.5) * 4,
+            vx: (Math.random() - 0.5) * 16,
+            vy: (Math.random() - 0.5) * 16,
+            life: 0.5,
+            decay: 2.3,
+            size: Math.random() > 0.5 ? 3 : 2,
+            color: Math.random() > 0.45 ? '#fde047' : '#fb923c'
+          });
+        }
+
+        if (t >= 1) {
+          sim.flashAlpha = 1.0;
+          sim.screenShake = p.isAirburst ? 4.5 : Math.min(7, 2 + Math.log10(Math.max(1, p.energyKt + 1)) * 1.4);
+          sim.shockRadius = 4;
+
+          if (p.isAirburst) {
+            sim.phase = 'airburst';
+            sim.phaseTime = 0;
+            retroAudio.playAirburst();
+            spawnSplashParticles(sim.meteorX, sim.meteorY, ['#ffffff', '#fde047', '#fb923c', '#ff6b7a'], 34, 1.0);
+            els.simPhaseBadge.textContent = 'AIRBURST';
+            els.simBannerTitle.textContent = 'MID-AIR AIRBURST!';
+            els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-amber-300';
+            els.simBannerSub.textContent = `Burst @ ${p.burstAltKm.toFixed(1)} km — no ocean wave formed.`;
+          } else {
+            sim.phase = 'wave';
+            sim.phaseTime = 0;
+            sim.waveProgress = 0;
+            retroAudio.playSplash();
+            spawnSplashParticles(geo.impactX, geo.seaY, ['#e0f2fe', '#38e8d6', '#0ea5e9'], 32, Math.min(1.3, 0.45 + p.A0 / 25));
+            els.simPhaseBadge.textContent = 'TSUNAMI';
+            els.simBannerTitle.textContent = 'SPLASHDOWN! WAVE FORMING';
+            els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-[#38e8d6]';
+            els.simBannerSub.textContent = `Cavity ${Math.round(p.Rc)} m · Approaching cliff...`;
+          }
+        }
+      } else if (sim.phase === 'airburst') {
+        sim.shockRadius += 155 * dt;
+        if (sim.phaseTime > 1.5) {
+          sim.phase = 'done';
+          els.simPhaseBadge.textContent = 'DONE';
+          handleCampaignLaunchComplete();
+        }
+      } else if (sim.phase === 'wave') {
+        sim.shockRadius += 190 * dt;
+        sim.waveProgress = Math.min(1, sim.phaseTime / 1.9);
+
+        if (sim.waveProgress >= 1) {
+          sim.phase = 'runup';
+          sim.phaseTime = 0;
+          sim.runupAnim = 0;
+          retroAudio.playCliffHit(p.verdict === 'OVERTOPPED');
+          spawnSplashParticles(
+            geo.cliffX - 2,
+            geo.seaY - Math.min(geo.h * 0.42, p.runup * geo.pxPerMeter),
+            ['#ffffff', '#bae6fd', '#38e8d6'],
+            24,
+            0.85
+          );
+          els.simPhaseBadge.textContent = 'IMPACT';
+        }
+      } else if (sim.phase === 'runup') {
+        sim.shockRadius += 190 * dt;
+        sim.runupAnim = Math.min(1, sim.phaseTime / 0.85);
+        if (sim.runupAnim >= 0.6 && p.verdict === 'OVERTOPPED') {
+          sim.personSwept = true;
+        }
+        if (sim.phaseTime >= 1.15) {
+          sim.phase = 'done';
+          els.simPhaseBadge.textContent = p.verdict;
+          if (p.verdict === 'OVERTOPPED') {
+            els.simBannerTitle.textContent = 'CLIFF OVERTOPPED!';
+            els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-rose-400';
+            els.simBannerSub.textContent = `${formatHeight(p.runup)} wave swept the ${state.cliff} m cliff!`;
+          } else if (p.verdict === 'SPRAY') {
+            els.simBannerTitle.textContent = 'CLOSE CALL — HEAVY SPRAY!';
+            els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-amber-300';
+            els.simBannerSub.textContent = `${formatHeight(p.runup)} surge drenched the ${state.cliff} m edge.`;
+          } else {
+            els.simBannerTitle.textContent = 'OBSERVER SAFE!';
+            els.simBannerTitle.className = 'font-pixel text-xs uppercase tracking-wider text-emerald-400';
+            els.simBannerSub.textContent = `${formatHeight(p.runup)} wave broke safely below ${state.cliff} m.`;
+          }
+          handleCampaignLaunchComplete();
+        }
+      }
+    }
+
+    // Charming 16-bit Pixel-Art Observer Sprite
+    function drawPixelObserver(ctx, x, y, swept, alerted) {
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      ctx.save();
+      if (swept) {
+        ctx.translate(px + 9, py - 8);
+        ctx.rotate(1.05);
+        ctx.translate(-px, -py);
+      }
+
+      // Boots & Legs
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(px - 2, py - 6, 2, 6);
+      ctx.fillRect(px + 1, py - 6, 2, 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(px - 3, py - 1, 3, 1);
+      ctx.fillRect(px + 1, py - 1, 3, 1);
+
+      // Coral Jacket Torso
+      ctx.fillStyle = '#ff6b7a';
+      ctx.fillRect(px - 2, py - 12, 5, 6);
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(px - 1, py - 11, 2, 3);
+
+      // Arms (raised when alerted!)
+      ctx.fillStyle = '#ff6b7a';
+      if (alerted) {
+        ctx.fillRect(px - 4, py - 15, 2, 4);
+        ctx.fillRect(px + 3, py - 15, 2, 4);
+      } else {
+        ctx.fillRect(px - 4, py - 11, 2, 4);
+        ctx.fillRect(px + 3, py - 11, 2, 4);
+      }
+
+      // Head & Hair
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(px - 2, py - 16, 5, 4);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(px - 2, py - 17, 5, 2);
+      // Tiny eye looking at ocean
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(px - 1, py - 14, 1, 1);
+
+      // Pixel "!" Alert Bubble
+      if (alerted && !swept) {
+        const bob = Math.round(Math.sin(sim.time * 12) * 1.5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(px, py - 24 + bob, 2, 4);
+        ctx.fillRect(px, py - 19 + bob, 2, 1);
+      }
+      ctx.restore();
+    }
+
+    function renderSimulation() {
+      const ctx = sim.ctx;
+      if (!ctx || !state.physics || game.mode === 'learn') return;
+
+      const geo = getSceneGeometry();
+      const { w, h, seaY, cliffX, impactX, pxPerMeter, cliffTopY } = geo;
+      const p = state.physics;
+
+      ctx.save();
+      if (sim.screenShake > 0) {
+        const sx = Math.round((Math.random() - 0.5) * sim.screenShake);
+        const sy = Math.round((Math.random() - 0.5) * sim.screenShake);
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Deep-Space Banded Night Sky
+      const skyBands = ['#010206', '#030510', '#06091a', '#0a0f26', '#101838'];
+      const bandH = Math.ceil(seaY / skyBands.length);
+      skyBands.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, i * bandH, w, bandH + 1);
+      });
+
+      // 1B. Diagonal Milky Way / Nebula Pixel Dust
+      for (const nd of sim.nebulaDust) {
+        const ny = Math.floor(nd.y * h);
+        if (ny > 2 && ny < seaY - 4) {
+          ctx.fillStyle = nd.color;
+          ctx.fillRect(Math.floor(nd.x * w), ny, nd.size, nd.size);
+        }
+      }
+
+      // 1C. Faint Dotted Constellation Lines + Bright Anchor Stars
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+      for (let i = 0; i < sim.constellation.length - 1; i++) {
+        const a = sim.constellation[i];
+        const b = sim.constellation[i + 1];
+        const ax = a.x * w, ay = a.y * h;
+        const bx = b.x * w, by = b.y * h;
+        const steps = 10;
+        for (let s = 1; s < steps; s += 2) {
+          ctx.fillRect(Math.floor(ax + ((bx - ax) * s) / steps), Math.floor(ay + ((by - ay) * s) / steps), 1, 1);
+        }
+      }
+      for (const cs of sim.constellation) {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(Math.floor(cs.x * w), Math.floor(cs.y * h), 2, 2);
+      }
+
+      // 1D. Pixelated Ringed Planet (Saturn-style) in Upper-Left Sky
+      const px = Math.floor(w * 0.16);
+      const py = Math.floor(h * 0.22);
+      ctx.fillStyle = 'rgba(165, 180, 252, 0.55)';
+      ctx.fillRect(px - 10, py - 2, 21, 1);
+      ctx.fillRect(px - 8, py - 3, 17, 1);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(px - 4, py - 5, 9, 10);
+      ctx.fillRect(px - 5, py - 3, 11, 6);
+      ctx.fillStyle = '#e9d5ff';
+      ctx.fillRect(px - 4, py - 2, 9, 2);
+      ctx.fillStyle = '#7e22ce';
+      ctx.fillRect(px - 3, py + 2, 7, 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(px - 11, py, 23, 1);
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.7)';
+      ctx.fillRect(px - 9, py + 1, 19, 1);
+
+      // 2. Pixel Crescent Moon
+      const mx = Math.floor(w * 0.84);
+      const my = Math.floor(h * 0.14);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(mx - 4, my - 5, 8, 10);
+      ctx.fillRect(mx - 5, my - 3, 10, 6);
+      ctx.fillStyle = skyBands[1];
+      ctx.fillRect(mx - 1, my - 4, 6, 8);
+      ctx.fillRect(mx + 1, my - 5, 5, 10);
+
+      // 3. Twinkling Multi-Color Pixel Stars
+      for (const st of sim.stars) {
+        const on = Math.sin(sim.time * st.speed + st.phase) > -0.2;
+        ctx.fillStyle = on ? st.color : '#283558';
+        ctx.fillRect(Math.floor(st.x * w), Math.floor(st.y * h), st.size, st.size);
+      }
+
+      // 3B. Background Shooting Stars
+      for (const ss of sim.shootingStars) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${ss.life})`;
+        ctx.fillRect(Math.floor(ss.x), Math.floor(ss.y), 2, 1);
+        ctx.fillStyle = `rgba(56, 232, 214, ${ss.life * 0.6})`;
+        ctx.fillRect(Math.floor(ss.x - 3), Math.floor(ss.y - 1), 3, 1);
+        ctx.fillRect(Math.floor(ss.x - 6), Math.floor(ss.y - 2), 3, 1);
+      }
+
+      // 4. Deep Night-Ocean & Traveling Wave
+      const waveX = impactX + (cliffX - impactX) * sim.waveProgress;
+      const currentWaveH = sim.phase === 'wave'
+        ? Math.max(3, (p.A0 * (1 - sim.waveProgress) + p.waveAtCliff * sim.waveProgress) * pxPerMeter)
+        : 0;
+
+      const colW = 2;
+      for (let x = 0; x < cliffX; x += colW) {
+        let y = seaY + Math.round(Math.sin(x * 0.09 + sim.time * 3.0) * 1.6);
+
+        if (sim.phase === 'wave' && !p.isAirburst) {
+          const dx = x - waveX;
+          const sigma = 12 + sim.waveProgress * 9;
+          y -= Math.round(currentWaveH * Math.exp(-(dx * dx) / (2 * sigma * sigma)));
+        }
+
+        if ((sim.phase === 'runup' || sim.phase === 'done') && !p.isAirburst) {
+          const surgeFactor = sim.phase === 'done'
+            ? Math.max(0.35, 1 - sim.phaseTime * 0.25)
+            : Math.sin(sim.runupAnim * Math.PI * 0.5);
+          const surgeH = Math.min(h * 0.56, p.runup * pxPerMeter * surgeFactor);
+          const distFromCliff = cliffX - x;
+          if (distFromCliff < 48) {
+            y -= Math.round(surgeH * Math.exp(-(distFromCliff * distFromCliff) / (2 * 16 * 16)));
+          }
+        }
+
+        const iy = Math.floor(y);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(x, iy, colW, 2);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(x, iy + 2, colW, 5);
+        ctx.fillStyle = '#082f49';
+        ctx.fillRect(x, iy + 7, colW, 18);
+        ctx.fillStyle = '#031324';
+        ctx.fillRect(x, iy + 25, colW, Math.max(0, h - (iy + 25)));
+      }
+
+      // Rising underwater pixel bubbles
+      const oceanDepthPx = Math.max(10, h - seaY - 8);
+      for (const b of sim.bubbles) {
+        const bx = Math.floor(b.x * w + Math.sin(sim.time * 2 + b.wobble) * 2);
+        const by = Math.floor(seaY + 8 + b.y * oceanDepthPx);
+        if (bx < cliffX - 4 && by < h - 4) {
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+          ctx.fillRect(bx, by, b.size, b.size);
+        }
+      }
+
+      // 5. Pixel-Art Cliff with Brick/Rock Texture & Mossy Grass
+      ctx.fillStyle = '#24324a';
+      ctx.fillRect(cliffX, cliffTopY, w - cliffX, h - cliffTopY);
+      ctx.fillStyle = '#141d2e';
+      ctx.fillRect(cliffX, cliffTopY + 4, 3, h - cliffTopY);
+      for (let ry = cliffTopY + 8; ry < h; ry += 10) {
+        const offset = ((ry - cliffTopY) / 10) % 2 === 0 ? 5 : 12;
+        ctx.fillStyle = '#334666';
+        ctx.fillRect(cliffX + offset, ry, 10, 3);
+        ctx.fillStyle = '#182336';
+        ctx.fillRect(cliffX + offset + 14, ry + 3, 12, 2);
+      }
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(cliffX - 1, cliffTopY, w - cliffX + 1, 4);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(cliffX, cliffTopY, w - cliffX, 2);
+      ctx.fillStyle = '#15803d';
+      for (let gx = cliffX + 1; gx < w; gx += 7) {
+        ctx.fillRect(gx, cliffTopY + 4, 3, 2);
+      }
+
+      // 6. Dashed Pixel Cliff Threshold Marker
+      ctx.fillStyle = '#ff6b7a';
+      for (let dx = cliffX - 38; dx < cliffX - 2; dx += 6) {
+        ctx.fillRect(dx, cliffTopY, 3, 1);
+      }
+
+      // 7. Pixel Observer on Cliff
+      const alerted = (sim.phase === 'wave' && sim.waveProgress > 0.35) || sim.phase === 'runup';
+      drawPixelObserver(ctx, cliffX + 18, cliffTopY, sim.personSwept, alerted);
+
+      // Blocky pixel water spilling over the cliff top when overtopped
+      if ((sim.phase === 'runup' || sim.phase === 'done') && p.verdict === 'OVERTOPPED' && !p.isAirburst) {
+        const spillW = Math.floor(46 * Math.min(1, sim.runupAnim));
+        for (let sx = 0; sx < spillW; sx += 3) {
+          const arcH = Math.max(2, Math.round(Math.sin((sx / Math.max(1, spillW)) * Math.PI) * 10));
+          ctx.fillStyle = '#38e8d6';
+          ctx.fillRect(cliffX + sx, cliffTopY - arcH, 3, arcH + 2);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(cliffX + sx, cliffTopY - arcH, 3, 2);
+        }
+      }
+
+      // 8. Idle Orbital Entry Trajectory Preview & Target Crosshair on Ocean
+      if (sim.phase === 'idle') {
+        const rad = (state.angle * Math.PI) / 180;
+        const previewLen = h * 0.42;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+        for (let d = 8; d < previewLen; d += 7) {
+          const tx = Math.floor(impactX - Math.cos(rad) * d);
+          const ty = Math.floor(seaY - Math.sin(rad) * d);
+          if (tx > 2 && ty > 2) ctx.fillRect(tx, ty, 2, 2);
+        }
+        const blink = Math.floor(sim.time * 3) % 2 === 0;
+        ctx.fillStyle = blink ? '#38e8d6' : '#0284c7';
+        ctx.fillRect(impactX - 4, seaY - 3, 9, 1);
+        ctx.fillRect(impactX, seaY - 7, 1, 9);
+      }
+
+      // 9. Pixel-Art Meteorite & Fiery Plasma Halo
+      if (sim.phase === 'entry') {
+        const r = Math.max(3, Math.min(10, Math.round(3 + Math.log10(state.radius + 1) * 2.8)));
+        const mxp = Math.floor(sim.meteorX);
+        const myp = Math.floor(sim.meteorY);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(mxp - r - 2, myp - r - 2, (r + 2) * 2, (r + 2) * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(mxp - r - 1, myp - r - 1, (r + 1) * 2, (r + 1) * 2);
+        ctx.fillStyle = p.mat.color;
+        ctx.fillRect(mxp - r, myp - r, r * 2, r * 2);
+        ctx.fillStyle = p.mat.hi;
+        ctx.fillRect(mxp - r + 1, myp - r + 1, Math.max(2, r - 1), Math.max(2, r - 1));
+        ctx.fillStyle = p.mat.lo;
+        ctx.fillRect(mxp, myp, r, r);
+      }
+
+      // 10. Pixelated Expanding Shockwave Ring
+      if (sim.shockRadius > 0 && sim.shockRadius < w * 1.4) {
+        const originY = p.isAirburst ? Math.floor(seaY - h * 0.28) : seaY;
+        const alpha = Math.max(0, 0.75 * (1 - sim.shockRadius / (w * 1.4)));
+        ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const ang = Math.PI + (i / steps) * Math.PI;
+          const rx = Math.floor(impactX + Math.cos(ang) * sim.shockRadius);
+          const ry = Math.floor(originY + Math.sin(ang) * sim.shockRadius);
+          ctx.fillRect(rx, ry, 2, 2);
+        }
+      }
+
+      // 11. Pixel Splash & Fireball Particles
+      for (const pt of sim.particles) {
+        if (pt.life <= 0) continue;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), pt.size, pt.size);
+      }
+
+      // 12. Impact Flash
+      if (sim.flashAlpha > 0.05) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${sim.flashAlpha * 0.45})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.restore();
+    }
+
+    let lastTs = 0;
+    function animateLoop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      updateSimulation(dt);
+      renderSimulation();
+      requestAnimationFrame(animateLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT BINDINGS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindEvents() {
+      els.radiusSlider.addEventListener('input', (e) => {
+        state.radius = sliderToRadius(Number(e.target.value));
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.velocitySlider.addEventListener('input', (e) => {
+        state.velocity = Number(e.target.value);
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.angleSlider.addEventListener('input', (e) => {
+        state.angle = Number(e.target.value);
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.distanceSlider.addEventListener('input', (e) => {
+        state.distanceKm = Number(e.target.value);
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.depthSlider.addEventListener('input', (e) => {
+        state.depth = Number(e.target.value);
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.cliffSlider.addEventListener('input', (e) => {
+        state.cliff = Number(e.target.value);
+        state.activePreset = null;
+        resetSimulation();
+      });
+      els.atmosphereToggle.addEventListener('change', (e) => {
+        retroAudio.playClick();
+        state.atmosphere = e.target.checked;
+        state.activePreset = null;
+        resetSimulation();
+      });
+
+      els.matBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          retroAudio.playClick();
+          state.material = btn.dataset.material;
+          state.activePreset = null;
+          resetSimulation();
+        });
+      });
+
+      els.presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          retroAudio.playClick();
+          Object.assign(state, preset);
+          state.activePreset = btn.dataset.preset;
+          resetSimulation();
+        });
+      });
+
+      els.launchBtn.addEventListener('click', startImpactSim);
+      els.resetBtn.addEventListener('click', () => {
+        retroAudio.playClick();
+        resetSimulation();
+      });
+
+      // Sandbox / Game / Learn Mode Switcher & Campaign Controls
+      els.modeSandboxBtn.addEventListener('click', () => setAppMode('sandbox'));
+      els.modeGameBtn.addEventListener('click', () => setAppMode('game'));
+      els.modeLearnBtn.addEventListener('click', () => setAppMode('learn'));
+      els.learnBackSandboxBtn.addEventListener('click', () => setAppMode(game.lastSimMode || 'sandbox'));
+      els.learnPlayGameBtn.addEventListener('click', () => setAppMode('game'));
+
+      // Guided Experiments inside Learn Section -> load settings into Sandbox and auto-launch!
+      els.learnExpBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exp = EXPERIMENTS[btn.dataset.experiment];
+          if (!exp) return;
+          game.lastSimMode = 'sandbox';
+          game.sandboxBackup = null;
+          Object.assign(state, exp);
+          state.activePreset = null;
+          setAppMode('sandbox');
+          startImpactSim();
+        });
+      });
+
+      els.campNextStageBtn.addEventListener('click', advanceCampaignStage);
+      els.payoutNextBtn.addEventListener('click', advanceCampaignStage);
+      els.campResetBtn.addEventListener('click', () => {
+        retroAudio.playClick();
+        resetCampaignSave();
+      });
+
+      // 8-Bit Sound Toggle
+      els.sfxToggleBtn.addEventListener('click', () => {
+        retroAudio.enabled = !retroAudio.enabled;
+        if (retroAudio.enabled) {
+          retroAudio.playClick();
+          els.sfxLabel.textContent = 'SFX: ON';
+          els.sfxToggleBtn.classList.remove('text-slate-400');
+          els.sfxToggleBtn.classList.add('text-emerald-300');
+          els.sfxDot.className = 'inline-block w-2 h-2 rounded-sm bg-emerald-400';
+        } else {
+          els.sfxLabel.textContent = 'SFX: OFF';
+          els.sfxToggleBtn.classList.remove('text-emerald-300');
+          els.sfxToggleBtn.classList.add('text-slate-400');
+          els.sfxDot.className = 'inline-block w-2 h-2 rounded-sm bg-slate-500';
+        }
+      });
+
+      window.addEventListener('resize', resizeSimCanvas);
+
+      // Variable Info (i) Pop-up Buttons
+      els.infoBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openVarInfo(btn.dataset.info);
+        });
+      });
+
+      els.varInfoCloseBtn.addEventListener('click', () => {
+        retroAudio.playClick();
+        closeVarInfo();
+      });
+      els.varInfoModal.addEventListener('click', (e) => {
+        if (e.target === els.varInfoModal) closeVarInfo();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !els.varInfoModal.classList.contains('hidden')) {
+          closeVarInfo();
+        }
+      });
+    }
+
+    window.onload = function () {
+      try {
+        loadCampaign();
+        generateStars();
+        resizeSimCanvas();
+        initChart();
+        bindEvents();
+        updateUI();
+        resetSimulation();
+        requestAnimationFrame(animateLoop);
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
